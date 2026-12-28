@@ -67,7 +67,7 @@ export async function SiteFooter() {
 
   return (
     <footer className="mx-auto w-full max-w-6xl bg-azure-500 text-white sm:mb-6">
-      <div className="grid items-center gap-6 px-6 py-8 text-center md:grid-cols-[auto_1fr_auto] md:text-left">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-6 px-6 py-8 text-center md:grid-cols-[auto_1fr_auto] md:text-left">
         <div className="mx-auto w-fit rounded-2xl border-2 border-white p-2 md:mx-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/emblem-80.webp" width={64} height={64} alt={t("emblemAlt")} className="size-16 rounded-lg" />
@@ -80,7 +80,7 @@ export async function SiteFooter() {
 
         <div className="space-y-3">
           {social.length > 0 && (
-            <ul className="mx-auto flex w-fit gap-2 rounded-full border-2 border-white px-3 py-1.5 md:ml-auto md:mr-0">
+            <ul className="mx-auto flex w-fit flex-wrap justify-center gap-2 rounded-[2rem] border-2 border-white px-3 py-1.5 md:ml-auto md:mr-0">
               {social.map((link) => (
                 <li key={link.name}>
                   <a href={link.href} rel="noopener" aria-label={link.label} className="flex size-11 items-center justify-center rounded-full">

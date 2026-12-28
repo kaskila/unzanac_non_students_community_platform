@@ -27,9 +27,9 @@ export default async function AnnouncementsPage() {
       ) : (
         <ul className="space-y-3">
           {announcements.map((a) => (
-            <li key={a.slug} className={pub.card}>
+            <li key={a.slug} className={pub.linkCard}>
               <h2 className={pub.h3}>
-                <NavLink href={`/announcements/${a.slug}`}>{a.title}</NavLink>
+                <NavLink href={`/announcements/${a.slug}`} className={pub.cardLink}>{a.title}</NavLink>
               </h2>
               <p className="text-sm text-muted">
                 {a.pinned && `${tc("pinned")} · `}

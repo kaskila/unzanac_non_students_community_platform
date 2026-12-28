@@ -17,9 +17,9 @@ export default async function CommitteesPage() {
       <PageHeader title={t("title")} intro={t("intro")} />
       <ul className="grid gap-3 sm:grid-cols-2">
         {committees.map((c) => (
-          <li key={c.slug} className={pub.card}>
+          <li key={c.slug} className={pub.linkCard}>
             <h2 className={pub.h3}>
-              <NavLink href={`/committees/${c.slug}`}>{c.name}</NavLink>
+              <NavLink href={`/committees/${c.slug}`} className={pub.cardLink}>{c.name}</NavLink>
             </h2>
             {c.description && <p className="mt-1">{excerpt(c.description, 140)}</p>}
             {c.meetingInfo && <p className="mt-1 text-sm text-muted">{c.meetingInfo}</p>}

@@ -33,6 +33,43 @@ test("home page fits a 360px screen without sideways scrolling", async ({ page }
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
+test("the phone Menu button is one white, tappable row", async ({ page }) => {
+  await page.goto("/");
+  const button = page.getByRole("navigation", { name: "Main menu" }).locator("summary");
+  await expect(button).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(button).toHaveCSS("font-weight", "700");
+  const [row, icon] = [await button.boundingBox(), await button.locator("svg").boundingBox()];
+  expect(row!.height).toBeGreaterThanOrEqual(44);
+  expect(Math.abs(row!.y + row!.height / 2 - (icon!.y + icon!.height / 2)), "icon sits beside the word").toBeLessThan(4);
+  // A value imported from a "use client" file renders as this error text on the server.
+  expect(await page.content()).not.toContain("Attempted to call");
+});
+
+test("the next service comes before the welcome message", async ({ page }) => {
+  await page.goto("/");
+  const service = await page.getByRole("heading", { name: "Next service" }).boundingBox();
+  const welcome = await page.getByRole("heading", { level: 1 }).boundingBox();
+  expect(service!.y).toBeLessThan(welcome!.y);
+  expect(service!.y, "visible without scrolling").toBeLessThan(740);
+});
+
+test("public pages don't scroll sideways with text at 200%", async ({ page }) => {
+  for (const path of ["/", "/announcements", "/events", "/committees", "/contact", "/about", "/visit"]) {
+    await page.goto(path);
+    await page.addStyleTag({ content: "html { font-size: 200% !important }" });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `${path} scrolls sideways`).toBeLessThanOrEqual(0);
+  }
+});
+
+test("tapping anywhere on a committee card opens it", async ({ page }) => {
+  await page.goto("/");
+  const card = page.getByRole("listitem").filter({ hasText: "Secretariat" });
+  const box = (await card.boundingBox())!;
+  await card.click({ position: { x: box.width - 12, y: box.height - 8 } });
+  await expect(page.getByRole("heading", { level: 1, name: "Secretariat" })).toBeVisible();
+});
+
 test("home page stays within its byte budgets", async ({ browser }) => {
   // Measured like a typical phone (and Lighthouse): 360px wide at 2× pixel density, so the browser
   // picks the image sizes a real phone downloads.

@@ -64,11 +64,11 @@ async function Committee({ params }: Pick<Props, "params">) {
           </h2>
           <ul className="space-y-2">
             {events.map(({ event, occurrence }) => (
-              <li key={`${event.slug}-${occurrence.originalStart.toISOString()}`} className={pub.card}>
+              <li key={`${event.slug}-${occurrence.originalStart.toISOString()}`} className={pub.linkCard}>
                 <p className="font-semibold">
                   <When start={occurrence.start} end={occurrence.end} />
                 </p>
-                <NavLink href={`/events/${event.slug}`}>{event.title}</NavLink>
+                <NavLink href={`/events/${event.slug}`} className={pub.cardLink}>{event.title}</NavLink>
                 <OccurrenceBadges cancelled={occurrence.cancelled} moved={occurrence.moved} note={occurrence.note} />
               </li>
             ))}

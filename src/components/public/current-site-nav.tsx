@@ -1,9 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { menuLinkClass } from "@/components/public/menu-link-class";
 import { NavLink } from "@/components/public/nav-link";
-
-export const menuLinkClass = "inline-flex min-h-11 items-center text-[18.7px] font-bold uppercase text-white no-underline";
 
 function isCurrent(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);

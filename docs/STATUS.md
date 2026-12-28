@@ -1,7 +1,7 @@
 # Project status
 
 **Updated:** 28 Dec 2026
-**Current branch:** `security-updates` (from `main`)
+**Current branch:** `phone-usability` (from `main`)
 
 ## Done
 
@@ -44,6 +44,12 @@
 - Next.js 16.4.3 → 16.4.6 and Better Auth 1.7.7 → 1.7.32, plus indirect packages (`vite`, `cross-spawn`, `semver`, lint tools). Stayed on Next.js 16.4 because 16.4.6 has the fixes.
 - All checks pass locally: lint, types, 116 unit, 24 E2E, build.
 - `npm audit` still lists 4 high warnings from `mysql2` and `effect`, which come in through the Prisma CLI. The site uses PostgreSQL, so the risk looks low. npm's suggested fix is Prisma 8, a major upgrade to do separately.
+
+### Phone usability (28 Dec 2026)
+- The phone "Menu" button has its styling back. Its classes now live in `menu-link-class.ts`: plain values exported from a `"use client"` file reach Server Components as an error placeholder, so keep shared constants out of those files.
+- The next service card sits directly under the photos, before the welcome section (as in PLAN.md).
+- Public pages no longer scroll sideways with text at 200%; the home page heading is smaller on phones.
+- Cards that open one page (committees, announcements, activities, resources, search results) are tappable all over: `pub.linkCard` on the card, `pub.cardLink` on its title link.
 
 ## Decisions made
 

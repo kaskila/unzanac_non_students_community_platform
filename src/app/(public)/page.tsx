@@ -80,8 +80,7 @@ export default async function HomePage() {
           }}
         />
       )}
-      <WelcomeSection welcome={site.hero} portraitAlt={t("rectorPortrait", { role: site.hero.leaderRole, name: site.hero.leaderName })} />
-
+      {/* Before the welcome: when and where to come is what most visitors want first. */}
       <section aria-labelledby="next-service-title" className={`${pub.container} pt-6`}>
         <div className="rounded-lg border border-line bg-white p-5">
           <h2 id="next-service-title" className="text-lg font-bold text-azure-900">{t("nextServiceTitle")}</h2>
@@ -109,6 +108,8 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <WelcomeSection welcome={site.hero} portraitAlt={t("rectorPortrait", { role: site.hero.leaderRole, name: site.hero.leaderName })} />
+
       <section aria-labelledby="announcements-title" className={`${pub.container} pt-10`}>
         <h2 id="announcements-title" className={pub.h2}>
           {t("announcementsTitle")}
@@ -120,9 +121,9 @@ export default async function HomePage() {
             {shown.map((a) => {
               const url = siteUrl(`/announcements/${a.slug}`);
               return (
-                <li key={a.slug} className={pub.card}>
+                <li key={a.slug} className={pub.linkCard}>
                   <h3 className={pub.h3}>
-                    <NavLink href={`/announcements/${a.slug}`}>{a.title}</NavLink>
+                    <NavLink href={`/announcements/${a.slug}`} className={pub.cardLink}>{a.title}</NavLink>
                   </h3>
                   <p className="text-sm text-muted">
                     {a.pinned && `${t("pinned")} · `}
@@ -151,12 +152,12 @@ export default async function HomePage() {
         ) : (
           <ul className="mt-4 space-y-3">
             {thisWeek.map(({ event, occurrence }) => (
-              <li key={`${event.slug}-${occurrence.originalStart.toISOString()}`} className={pub.card}>
+              <li key={`${event.slug}-${occurrence.originalStart.toISOString()}`} className={pub.linkCard}>
                 <p className="font-semibold">
                   <When start={occurrence.start} end={occurrence.end} />
                 </p>
                 <p>
-                  <NavLink href={`/events/${event.slug}`}>{event.title}</NavLink> · {event.venue}
+                  <NavLink href={`/events/${event.slug}`} className={pub.cardLink}>{event.title}</NavLink> · {event.venue}
                 </p>
                 <OccurrenceBadges cancelled={occurrence.cancelled} moved={occurrence.moved} note={occurrence.note} />
               </li>
@@ -186,8 +187,8 @@ export default async function HomePage() {
         <p className={`mt-1 ${pub.muted}`}>{t("committeesIntro")}</p>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
           {committees.map((committee) => (
-            <li key={committee.slug} className={pub.card}>
-              <NavLink href={`/committees/${committee.slug}`} className="font-semibold">
+            <li key={committee.slug} className={pub.linkCard}>
+              <NavLink href={`/committees/${committee.slug}`} className={`${pub.cardLink} font-semibold`}>
                 {committee.name}
               </NavLink>
               {committee.meetingInfo && <p className="text-sm text-muted">{committee.meetingInfo}</p>}
@@ -235,8 +236,8 @@ export default async function HomePage() {
           </h2>
           <ul className="mt-4 space-y-3">
             {materials.slice(0, NEWEST_RESOURCES).map((m) => (
-              <li key={m.slug} className={pub.card}>
-                <NavLink href={`/resources/${m.slug}`} className="font-semibold">
+              <li key={m.slug} className={pub.linkCard}>
+                <NavLink href={`/resources/${m.slug}`} className={`${pub.cardLink} font-semibold`}>
                   {m.title}
                 </NavLink>
                 {m.currentFile && (

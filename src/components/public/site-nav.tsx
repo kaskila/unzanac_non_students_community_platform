@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { CurrentMenuLink, MenuLink, menuLinkClass } from "@/components/public/current-site-nav";
+import { CurrentMenuLink, MenuLink } from "@/components/public/current-site-nav";
+import { menuLinkClass } from "@/components/public/menu-link-class";
 
 type Props = {
   links: { href: string; label: string }[];
@@ -9,7 +10,6 @@ type Props = {
 // White text on brand Azure is 3.27:1, enough only for large text: menu text is 18.7px bold, the
 // smallest size WCAG counts as large (14pt bold), so 3:1 applies. Don't go smaller on this Azure.
 // The bar is static (prerendered); only each link's current-page mark is filled in per request.
-const linkClass = menuLinkClass;
 
 function SearchForm({ labels }: { labels: Props["labels"] }) {
   return (
@@ -49,7 +49,7 @@ export function SiteNav({ links, labels }: Props) {
       <div className="flex flex-wrap items-center gap-x-6 gap-y-1 py-2">
         {/* Phones: a "Menu" disclosure (works without JavaScript). */}
         <details className="w-full md:hidden">
-          <summary className={`${linkClass} cursor-pointer list-none`}>
+          <summary className={`${menuLinkClass} cursor-pointer list-none`}>
             <svg aria-hidden="true" viewBox="0 0 24 24" className="mr-2 size-6 fill-none stroke-current stroke-2">
               <path d="M4 7h16M4 12h16M4 17h16" />
             </svg>

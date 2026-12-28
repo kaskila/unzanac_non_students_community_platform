@@ -35,7 +35,7 @@ export function WelcomeSection({ welcome, portraitAlt }: { welcome: Welcome; por
 
       <div className="order-1 space-y-6 md:order-2">
         <div className="text-center">
-          <h1 id="welcome-title" className="text-4xl font-bold uppercase leading-tight tracking-tight text-azure-500 sm:text-5xl">
+          <h1 id="welcome-title" className="text-3xl font-bold uppercase leading-tight tracking-tight text-azure-500 sm:text-5xl">
             {welcome.title}
           </h1>
           <div aria-hidden="true" className="mx-auto mt-3 h-1.5 w-40 rounded-full bg-azure-500" />
