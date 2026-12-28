@@ -1,7 +1,7 @@
 # Project status
 
-**Updated:** 13 Oct 2026
-**Current branch:** `landing-redesign` (built on `m2b-media`)
+**Updated:** 28 Dec 2026
+**Current branch:** `security-updates` (from `main`)
 
 ## Done
 
@@ -39,6 +39,11 @@
 - **Welcome section** under the slider (from the congregation's design): the Rector's portrait (built-in, `assets/people/rector.png` → `npm run hero`), "Rector: Shephard Liswaniso", the heading and the framed welcome message; all texts editable under Site content → Home page welcome.
 - **Footer** from the design: Azure band with emblem, "New Apostolic Church / UNZA Congregation", YouTube · TikTok · Facebook · WhatsApp icons (shown when a link is set; WhatsApp = the congregation's group link) and Privacy policy · Terms of use (`/terms`, starting text for leadership to review).
 - Home page budget, measured like a real phone (360px at 2× density, as Lighthouse does): critical path ~35 KB of 50, first visit ~179 KB (Lighthouse ~189 KB) of 200. Photos are served as AVIF (WebP fallback); the slider's first photo is 16 KB; the Rector's portrait and the video thumbnail load only when scrolled near. The framework's JavaScript (~145 KB) is most of the first visit, so anything new near the top of the home page needs a size check.
+
+### Security updates (28 Dec 2026)
+- Next.js 16.4.3 → 16.4.6 and Better Auth 1.7.7 → 1.7.32, plus indirect packages (`vite`, `cross-spawn`, `semver`, lint tools). Stayed on Next.js 16.4 because 16.4.6 has the fixes.
+- All checks pass locally: lint, types, 116 unit, 24 E2E, build.
+- `npm audit` still lists 4 high warnings from `mysql2` and `effect`, which come in through the Prisma CLI. The site uses PostgreSQL, so the risk looks low. npm's suggested fix is Prisma 8, a major upgrade to do separately.
 
 ## Decisions made
 
