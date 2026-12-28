@@ -1,15 +1,14 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
+import type { PhotoUploadStart } from "@/components/admin/photo-upload";
 import { TAGS } from "@/server/cache-tags";
 import { ServiceError } from "@/server/errors";
 import { formValues, toFormState, type FormState } from "@/server/forms";
 import { deleteSlide, finishSlideUpload, startSlideUpload, updateSlide } from "@/server/services/hero";
 import { requirePermission } from "@/server/session";
 
-export type SlideUploadStart = { uploadId: string; url: string; headers: Record<string, string> } | { error: string };
-
-export async function startSlideUploadAction(alt: string, fileName: string, size: number): Promise<SlideUploadStart> {
+export async function startSlideUploadAction(alt: string, fileName: string, size: number): Promise<PhotoUploadStart> {
   const actor = await requirePermission("site.edit");
   try {
     return await startSlideUpload(actor, { alt, fileName, size });

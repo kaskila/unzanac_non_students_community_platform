@@ -51,6 +51,12 @@
 - Public pages no longer scroll sideways with text at 200%; the home page heading is smaller on phones.
 - Cards that open one page (committees, announcements, activities, resources, search results) are tappable all over: `pub.linkCard` on the card, `pub.cardLink` on its title link.
 
+### Committees page design (28 Dec 2026)
+- `/committees` shows a photo card per committee (whole card tappable) and a "Want to join?" panel; each committee's page has the same banner. Without a photo, an Azure panel with an icon is shown. The choir uses the built-in home photo.
+- Admin → Committees → (committee) → Photo: upload with a required description, or delete. Checking and resizing are shared with the home photos (`src/server/services/banner.ts`); same sizes, same `/images/hero/…` addresses. Migration `20261228150000_committee_photos`.
+- Photos load only when scrolled near (about 25 KB each on a phone).
+- Still needed: photos for eight committees, and approved descriptions, meeting times and contacts.
+
 ## Decisions made
 
 - **Byte budget:** critical path ≤ 50 KB, first visit ≤ 200 KB, repeat visit ≤ 20 KB ([ADR 0002](decisions/0002-home-page-budget.md)).

@@ -19,6 +19,8 @@ model Committee {
   meetingInfo  String?
   contactName  String?
   contactPhone String? // E.164
+  photoVersion String? // set once resized copies exist: hero/<id>/<version>-<width>.webp (src/lib/hero.ts)
+  photoAlt     String? // describes the photo for screen readers; set with every photo
   sortOrder    Int      @default(0)
   isPublic     Boolean  @default(true)
   createdAt    DateTime @default(now()) @db.Timestamptz(3)
@@ -356,6 +358,7 @@ model MaterialFile {
 enum UploadKind {
   MATERIAL // a Resources file; targetId = Material.id
   HERO // a home page photo; targetId = HeroSlide.id
+  COMMITTEE // a committee's photo; targetId = Committee.id
 }
 
 // Pending direct uploads: the presigned URL was issued but the upload isn't confirmed yet.

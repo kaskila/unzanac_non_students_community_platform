@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { CommitteePhoto } from "@/components/public/committee-photo";
+import { JoinCommittee } from "@/components/public/join-committee";
 import { ContactList, OccurrenceBadges, PageHeader, Prose, pub, When } from "@/components/public/ui";
 import { NavLink } from "@/components/public/nav-link";
 import { excerpt } from "@/lib/markdown";
@@ -39,9 +41,10 @@ async function Committee({ params }: Pick<Props, "params">) {
   return (
     <article className="space-y-6">
       <PageHeader title={committee.name} back={{ href: "/committees", label: t("back") }} />
+      <CommitteePhoto committee={committee} sizes="(min-width: 768px) 736px, 100vw" className="overflow-hidden rounded-xl" />
       {committee.description ? <Prose source={committee.description} /> : <p className={pub.muted}>{t("noDescription")}</p>}
       {committee.meetingInfo && (
-        <section aria-labelledby="meets-title">
+        <section aria-labelledby="meets-title" className="rounded-xl bg-azure-50 p-4">
           <h2 id="meets-title" className={pub.h3}>
             {t("meets")}
           </h2>
@@ -56,7 +59,6 @@ async function Committee({ params }: Pick<Props, "params">) {
           <ContactList contacts={[{ role: t("contactRole"), name: committee.contactName, phone: committee.contactPhone, whatsapp: true }]} />
         </section>
       )}
-      <p className={pub.muted}>{t("joinHint")}</p>
       {events.length > 0 && (
         <section aria-labelledby="events-title" className="space-y-2">
           <h2 id="events-title" className={pub.h3}>
@@ -75,6 +77,7 @@ async function Committee({ params }: Pick<Props, "params">) {
           </ul>
         </section>
       )}
+      <JoinCommittee hint={committee.contactName && committee.contactPhone ? t("joinHint") : t("joinAnyHint")} />
     </article>
   );
 }

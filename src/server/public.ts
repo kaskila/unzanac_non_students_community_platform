@@ -37,6 +37,8 @@ const committeeSelect = {
   meetingInfo: true,
   contactName: true,
   contactPhone: true,
+  photoVersion: true,
+  photoAlt: true,
 } as const;
 
 export async function getPublicCommittees() {
