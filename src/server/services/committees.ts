@@ -6,6 +6,7 @@ import { prisma } from "@/server/db";
 import { ServiceError } from "@/server/errors";
 import { fields } from "@/server/forms";
 import { can, type Actor } from "@/server/policy";
+import { finishBannerUpload, removeBanner, startBannerUpload } from "@/server/services/banner";
 
 function assertCanManage(actor: Actor) {
   if (!can(actor, "content.manage")) throw new ServiceError("forbidden");
@@ -64,4 +65,41 @@ export async function updateCommittee(actor: Actor, id: string, input: Record<st
   const committee = await prisma.committee.update({ where: { id }, data });
   await audit({ actorId: actor.id, action: "committee.update", entityType: "committee", entityId: id });
   return committee;
+}
+
+// ── Photo (the banner on the committee's card and page) ──
+
+const photoAltSchema = fields.required(200);
+
+function parsePhotoAlt(input: string) {
+  const alt = photoAltSchema.safeParse(input);
+  if (!alt.success) throw new ServiceError("alt_required");
+  return alt.data;
+}
+
+export async function startCommitteePhotoUpload(actor: Actor, id: string, input: { alt: string; fileName: string; size: number }) {
+  assertCanManage(actor);
+  parsePhotoAlt(input.alt);
+  if (!(await prisma.committee.findUnique({ where: { id }, select: { id: true } }))) throw new ServiceError("not_found");
+  return startBannerUpload(actor, "COMMITTEE", id, input);
+}
+
+/** The old photo stays until the new one is ready, then its files are deleted. */
+export async function finishCommitteePhotoUpload(actor: Actor, uploadId: string, altInput: string) {
+  assertCanManage(actor);
+  const photoAlt = parsePhotoAlt(altInput);
+  const { targetId: id, version } = await finishBannerUpload("COMMITTEE", uploadId);
+  const before = await prisma.committee.findUnique({ where: { id }, select: { photoVersion: true } });
+  await prisma.committee.update({ where: { id }, data: { photoVersion: version, photoAlt } });
+  if (before?.photoVersion) await removeBanner(id, before.photoVersion);
+  await audit({ actorId: actor.id, action: "committee.photo", entityType: "committee", entityId: id });
+}
+
+export async function deleteCommitteePhoto(actor: Actor, id: string) {
+  assertCanManage(actor);
+  const committee = await prisma.committee.findUnique({ where: { id }, select: { photoVersion: true } });
+  if (!committee?.photoVersion) return;
+  await prisma.committee.update({ where: { id }, data: { photoVersion: null, photoAlt: null } });
+  await removeBanner(id, committee.photoVersion);
+  await audit({ actorId: actor.id, action: "committee.photo_delete", entityType: "committee", entityId: id });
 }

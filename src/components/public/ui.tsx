@@ -17,6 +17,10 @@ export const pub = {
   h2: "text-3xl font-medium leading-tight tracking-tight text-azure-500",
   h3: "text-lg font-semibold text-azure-900",
   card: "rounded-lg border border-line bg-white p-4",
+  // A card that opens one page: put `cardLink` on its title link and the whole card becomes the tap
+  // target. Any other link inside must be `relative` to stay tappable on top (see ShareOnWhatsApp).
+  linkCard: "relative rounded-lg border border-line bg-white p-4 active:bg-azure-50",
+  cardLink: "after:absolute after:inset-0 after:rounded-lg",
   muted: "text-muted",
   primary:
     "inline-flex min-h-11 items-center justify-center rounded-lg bg-azure-700 px-5 font-semibold text-white no-underline hover:bg-azure-900",
@@ -49,7 +53,7 @@ export function PageHeader({ title, intro, back }: { title: string; intro?: Reac
 export async function ShareOnWhatsApp({ text, title }: { text: string; title: string }) {
   const t = await getTranslations("Content");
   return (
-    <a href={whatsAppShareUrl(text)} rel="noopener" className="inline-flex min-h-11 items-center">
+    <a href={whatsAppShareUrl(text)} rel="noopener" className="relative inline-flex min-h-11 items-center">
       {t("shareWhatsApp")}
       <span className="sr-only">: {title}</span>
     </a>

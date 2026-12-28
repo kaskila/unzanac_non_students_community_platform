@@ -230,6 +230,30 @@ test("home photos: uploaded, resized, and only the first one downloads with the 
   }
 });
 
+test("a committee's photo: uploaded in admin, shown on its card and page, then deleted", async ({ page }) => {
+  await admin.goto("/admin/committees");
+  await admin.getByRole("link", { name: "Catering" }).click();
+  await admin.getByRole("button", { name: "Upload photo" }).click();
+  await expect(alertMessage(admin)).toContainText("Describe the photo first");
+  await admin.getByLabel("Description", { exact: true }).fill("Serving lunch after the service");
+  await admin.getByLabel("New photo", { exact: true }).setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: PNG });
+  await admin.getByRole("button", { name: "Upload photo" }).click();
+  await expect(admin.getByRole("status").filter({ hasText: "Photo saved." })).toBeVisible();
+  await expectNoAxeViolations(admin);
+
+  const photo = page.getByRole("img", { name: "Serving lunch after the service" });
+  await gotoFresh(page, "/committees", () => expect(photo).toBeAttached({ timeout: 1000 }));
+  await photo.scrollIntoViewIfNeeded();
+  await expect(page.locator('img[alt="Serving lunch after the service"]')).toHaveJSProperty("complete", true);
+  await page.getByRole("link", { name: "Catering" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Catering" })).toBeVisible();
+  await expect(photo).toBeVisible();
+
+  await admin.getByRole("button", { name: "Delete photo" }).click();
+  await expect(admin.getByText("No photo yet.")).toBeVisible();
+  await gotoFresh(page, "/committees", () => expect(photo).toHaveCount(0, { timeout: 1000 }));
+});
+
 test("every public page is accessible and fits a 360px screen", async ({ page }) => {
   for (const path of [
     "/",

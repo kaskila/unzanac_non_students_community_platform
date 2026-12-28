@@ -406,6 +406,22 @@
         "sortOrderHint": "Lower numbers show first.",
         "isPublic": "Show on the public site",
         "isPublicHint": "Hidden committees stay available inside the admin area."
+      },
+      "photo": {
+        "title": "Photo",
+        "none": "No photo yet. The site shows an Azure panel with an icon.",
+        "delete": "Delete photo",
+        "upload": {
+          "alt": "Description",
+          "altHint": "What the photo shows, e.g. \"The choir singing at the Easter service\". Read out to blind visitors.",
+          "file": "New photo",
+          "fileHint": "JPG, PNG or WebP up to 10 MB. Wide photos work best; it is cropped to a banner shape. Ask the people in the photo first.",
+          "submit": "Upload photo",
+          "uploading": "Uploading… {percent}%",
+          "progress": "Upload progress",
+          "checking": "Resizing the photo…",
+          "done": "Photo saved."
+        }
       }
     },
     "content": {
@@ -692,7 +708,10 @@
     "meets": "Meetings",
     "contact": "Contact",
     "contactRole": "Committee contact",
-    "joinHint": "To join, speak to the contact person or any minister after a divine service.",
+    "joinTitle": "Want to join?",
+    "joinHint": "Speak to the contact person or any minister after a divine service.",
+    "joinAnyHint": "Speak to any minister after a divine service, or get in touch with us.",
+    "joinLink": "Contact us",
     "upcoming": "Upcoming events"
   },
   "Visit": {

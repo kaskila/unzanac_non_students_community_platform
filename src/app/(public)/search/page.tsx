@@ -104,8 +104,8 @@ async function Results({ searchParams }: Pick<Props, "searchParams">) {
           </h2>
           <ul className="space-y-3">
             {group.hits.map((hit) => (
-              <li key={hit.href} className={pub.card}>
-                <NavLink href={hit.href} className="font-semibold">
+              <li key={hit.href} className={pub.linkCard}>
+                <NavLink href={hit.href} className={`${pub.cardLink} font-semibold`}>
                   {hit.title}
                 </NavLink>
                 {hit.detail && <p className="text-sm text-muted">{hit.detail}</p>}

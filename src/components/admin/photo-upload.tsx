@@ -4,13 +4,20 @@ import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { putWithProgress } from "@/components/admin/direct-upload";
 import { ui } from "@/components/admin/ui";
-import { finishSlideUploadAction, startSlideUploadAction } from "./actions";
+
+export type PhotoUploadStart = { uploadId: string; url: string; headers: Record<string, string> } | { error: string };
+
+type Props = {
+  texts: "Admin.homePhotos.upload" | "Admin.committees.photo.upload";
+  startAction: (alt: string, fileName: string, size: number) => Promise<PhotoUploadStart>;
+  finishAction: (uploadId: string, alt: string) => Promise<{ ok?: boolean; error?: string }>;
+};
 
 type Phase = { name: "idle" } | { name: "uploading"; percent: number } | { name: "checking" } | { name: "done" } | { name: "error"; code: string };
 
-/** Upload a home page photo with its description: presigned PUT, then the server resizes it. */
-export function PhotoUpload() {
-  const t = useTranslations("Admin.homePhotos.upload");
+/** Upload a banner photo with its description: presigned PUT, then the server resizes it. */
+export function PhotoUpload({ texts, startAction, finishAction }: Props) {
+  const t = useTranslations(texts);
   const te = useTranslations("Admin.form.errors");
   const fileInput = useRef<HTMLInputElement>(null);
   const altInput = useRef<HTMLInputElement>(null);
@@ -23,7 +30,7 @@ export function PhotoUpload() {
     if (!alt) return setPhase({ name: "error", code: "alt_required" });
     if (!file) return setPhase({ name: "error", code: "no_file_chosen" });
     setPhase({ name: "uploading", percent: 0 });
-    const start = await startSlideUploadAction(alt, file.name, file.size);
+    const start = await startAction(alt, file.name, file.size);
     if ("error" in start) return setPhase({ name: "error", code: start.error });
     try {
       await putWithProgress(start.url, start.headers, file, (percent) => setPhase({ name: "uploading", percent }));
@@ -31,7 +38,7 @@ export function PhotoUpload() {
       return setPhase({ name: "error", code: "upload_failed" });
     }
     setPhase({ name: "checking" });
-    const result = await finishSlideUploadAction(start.uploadId);
+    const result = await finishAction(start.uploadId, alt);
     if (result.error) return setPhase({ name: "error", code: result.error });
     setPhase({ name: "done" });
     if (fileInput.current) fileInput.current.value = "";

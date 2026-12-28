@@ -80,8 +80,8 @@ async function MaterialList({ searchParams }: Pick<Props, "searchParams">) {
           </h2>
           <ul className="space-y-3">
             {list.map((m) => (
-              <li key={m.slug} className={pub.card}>
-                <NavLink href={`/resources/${m.slug}`} className="font-semibold">
+              <li key={m.slug} className={pub.linkCard}>
+                <NavLink href={`/resources/${m.slug}`} className={`${pub.cardLink} font-semibold`}>
                   {m.title}
                 </NavLink>
                 {m.currentFile && (

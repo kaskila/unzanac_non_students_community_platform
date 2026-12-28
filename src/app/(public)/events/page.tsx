@@ -42,10 +42,10 @@ export default async function EventsPage() {
                 </h2>
                 <ul className="space-y-2">
                   {items.map(({ event, occurrence }) => (
-                    <li key={`${event.slug}-${occurrence.originalStart.toISOString()}`} className={pub.card}>
+                    <li key={`${event.slug}-${occurrence.originalStart.toISOString()}`} className={pub.linkCard}>
                       <p className="font-semibold">
                         {format.dateTimeRange(occurrence.start, occurrence.end, { hour: "numeric", minute: "2-digit" })} ·{" "}
-                        <NavLink href={`/events/${event.slug}`}>{event.title}</NavLink>
+                        <NavLink href={`/events/${event.slug}`} className={pub.cardLink}>{event.title}</NavLink>
                       </p>
                       <p className="text-sm text-muted">
                         {event.venue}

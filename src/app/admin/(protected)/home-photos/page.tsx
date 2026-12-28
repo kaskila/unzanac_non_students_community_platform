@@ -1,12 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import { ActionForm, SubmitButton } from "@/components/admin/action-form";
 import { CheckboxField, StatusBadge, TextField } from "@/components/admin/fields";
+import { PhotoUpload } from "@/components/admin/photo-upload";
 import { ui } from "@/components/admin/ui";
 import { heroImageUrl } from "@/lib/hero";
 import { listSlidesForAdmin } from "@/server/services/hero";
 import { requirePermission } from "@/server/session";
-import { deleteSlideAction, updateSlideAction } from "./actions";
-import { PhotoUpload } from "./photo-upload";
+import { deleteSlideAction, finishSlideUploadAction, startSlideUploadAction, updateSlideAction } from "./actions";
 
 export default async function HomePhotosPage() {
   await requirePermission("site.edit");
@@ -22,7 +22,7 @@ export default async function HomePhotosPage() {
         <h2 id="add-title" className={ui.h2}>
           {t("addTitle")}
         </h2>
-        <PhotoUpload />
+        <PhotoUpload texts="Admin.homePhotos.upload" startAction={startSlideUploadAction} finishAction={finishSlideUploadAction} />
       </section>
 
       <section aria-labelledby="photos-title" className="space-y-3">
