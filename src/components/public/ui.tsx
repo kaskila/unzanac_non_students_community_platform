@@ -10,6 +10,8 @@ import { whatsAppChatUrl, whatsAppShareUrl } from "@/lib/share-text";
 
 export const pub = {
   container: "mx-auto w-full max-w-3xl px-4",
+  // The same width as the photos and the welcome section.
+  wide: "mx-auto w-full max-w-6xl px-4 md:px-6",
   // Headings follow nac.today: large, medium weight, solid brand Azure. Azure-500 is only 3.27:1 on white, so it
   // is used at 30px and above (WCAG large text), and only on white (2.97:1 on azure-50, too low);
   // smaller headings stay azure-900.

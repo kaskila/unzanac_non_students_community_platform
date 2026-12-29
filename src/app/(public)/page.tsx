@@ -3,14 +3,15 @@ import { getTranslations } from "next-intl/server";
 import { AnnouncementCard } from "@/components/public/announcement-card";
 import { CommitteeCard } from "@/components/public/committee-card";
 import { DateBlock } from "@/components/public/date-block";
-import { HeroCarousel } from "@/components/public/hero-carousel";
 import { NavLink } from "@/components/public/nav-link";
+import { PhotoSlider } from "@/components/public/photo-slider";
 import { ScheduleList } from "@/components/public/schedule";
 import { VideoPlayer } from "@/components/public/video";
+import { VisitPanel } from "@/components/public/visit-panel";
 import { WelcomeSection } from "@/components/public/welcome";
 import { ContactList, OccurrenceBadges, pub, When } from "@/components/public/ui";
 import { formatBytes, kindLabel } from "@/lib/file-rules";
-import { defaultHeroSlides, heroImageUrl, heroSrcSet, type CarouselSlide } from "@/lib/hero";
+import { defaultHeroSlides } from "@/lib/hero";
 import {
   getLiveAnnouncements,
   getPublicCommittees,
@@ -30,8 +31,6 @@ const PHONE_COMMITTEES = 2; // in the order set under Admin → Committees
 const WIDE_COMMITTEES = 3; // one full row on a computer
 const NEWEST_RESOURCES = 3;
 
-// The same width as the photos and the welcome section.
-const wide = "mx-auto w-full max-w-6xl px-4 md:px-6";
 // As many equal columns as fit; one card alone fills the row.
 const cards = "grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(20rem,100%),1fr))]";
 // A button on the dark band.
@@ -52,18 +51,8 @@ export default async function HomePage() {
     getHomeVideo(),
     getPublicMaterials(),
     getLiveNow(),
-    getHeroSlides(),
+    getHeroSlides("HOME"),
   ]);
-  // Admins' uploads (Admin → Home photos) replace the built-in congregation photos.
-  const heroSlides: CarouselSlide[] = uploaded.length
-    ? uploaded.map((s) => ({
-        id: s.id,
-        alt: s.alt,
-        src: heroImageUrl(s.id, s.version, 960),
-        srcSet: heroSrcSet(s.id, s.version),
-        avifSrcSet: heroSrcSet(s.id, s.version, "avif"),
-      }))
-    : defaultHeroSlides();
   // The next service already has its own card at the top, so "This week" lists everything else.
   const thisWeek = upcoming
     .filter((d) => !(d.event.slug === nextService?.event.slug && d.occurrence.start.getTime() === nextService.occurrence.start.getTime()))
@@ -80,21 +69,9 @@ export default async function HomePage() {
           </a>
         </p>
       ))}
-      {heroSlides.length > 0 && (
-        <HeroCarousel
-          slides={heroSlides}
-          labels={{
-            region: t("photos"),
-            previous: t("previousPhoto"),
-            next: t("nextPhoto"),
-            slide: t("photoOf", { n: "{n}", count: "{count}" }),
-            pause: t("pausePhotos"),
-            play: t("playPhotos"),
-          }}
-        />
-      )}
+      <PhotoSlider uploaded={uploaded} builtIn={defaultHeroSlides()} />
       {/* Before the welcome: when and where to come is what most visitors want first. */}
-      <section aria-labelledby="next-service-title" className={`${wide} pt-6`}>
+      <section aria-labelledby="next-service-title" className={`${pub.wide} pt-6`}>
         {nextService ? (
           <div className="rounded-xl border-2 border-azure-500 bg-white p-4 shadow-sm sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-5" data-testid="next-service">
             <div className="flex gap-4">
@@ -207,7 +184,7 @@ export default async function HomePage() {
       )}
 
       {(video || site.social.youtube) && (
-        <section aria-labelledby="watch-title" className={`${wide} pt-12`}>
+        <section aria-labelledby="watch-title" className={`${pub.wide} pt-12`}>
           <div className={`rounded-xl bg-azure-900 p-5 text-white sm:p-8 ${video ? "grid gap-6 md:grid-cols-2 md:items-center" : "sm:flex sm:items-center sm:justify-between sm:gap-8"}`}>
             <div className="flex items-start gap-4">
               <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-white text-azure-900">
@@ -284,24 +261,7 @@ export default async function HomePage() {
       )}
 
       {/* Last, just above the footer: the invitation to come. */}
-      <section aria-labelledby="new-title" className={`${wide} pt-12`}>
-        <div className="rounded-xl bg-azure-100 p-5 sm:p-8 md:flex md:items-center md:justify-between md:gap-8">
-          <div>
-            <h2 id="new-title" className="text-3xl font-medium leading-tight tracking-tight text-azure-900">
-              {t("newHereTitle")}
-            </h2>
-            <p className="mt-1">{t("newHereBody")}</p>
-          </div>
-          <p className="mt-5 flex flex-wrap gap-3 md:mt-0 md:shrink-0">
-            <NavLink href="/visit" className={pub.primary}>
-              {t("newHereLink")}
-            </NavLink>
-            <NavLink href="/church-finder" className={pub.secondary}>
-              {t("directions")}
-            </NavLink>
-          </p>
-        </div>
-      </section>
+      <VisitPanel title={t("newHereTitle")} body={t("newHereBody")} />
     </>
   );
 }
@@ -321,7 +281,7 @@ function HomeSection({
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className={`${wide} grid grid-cols-1 gap-4 pt-12 sm:grid-cols-[minmax(0,1fr)_auto]`}>
+    <section aria-labelledby={id} className={`${pub.wide} grid grid-cols-1 gap-4 pt-12 sm:grid-cols-[minmax(0,1fr)_auto]`}>
       <div>
         <h2 id={id} className={pub.h2}>
           {title}

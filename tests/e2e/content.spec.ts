@@ -337,6 +337,60 @@ test("a committee's photo: uploaded in admin, shown on its card and page, then d
   await gotoFresh(page, "/committees", () => expect(photo).toHaveCount(0, { timeout: 1000 }));
 });
 
+test("About page: story, ministers and youth leaders are added in admin; a portrait can be uploaded and people removed", async ({ page }) => {
+  test.setTimeout(60_000);
+  // Nobody added yet: the Rector from the home page welcome, and no youth or story section.
+  await page.goto("/about");
+  const ministers = page.getByRole("region", { name: "Our ministers" });
+  await expect(ministers.getByRole("heading", { name: "Shephard Liswaniso" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Youth leadership" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Our story" })).toHaveCount(0);
+
+  const add = async (name: string, role: string, team: string) => {
+    await admin.goto("/admin/leadership/new");
+    await admin.getByLabel("Name").fill(name);
+    await admin.getByLabel("Role").fill(role);
+    await admin.getByLabel("Section").selectOption(team);
+    await admin.getByRole("button", { name: "Save and add a photo" }).click();
+    await expect(admin.getByRole("heading", { level: 1, name })).toBeVisible();
+  };
+  await add("Shephard Liswaniso", "Rector", "MINISTERS");
+  await add("Test Chairperson", "Chairperson", "YOUTH");
+  await add("Test Assistant", "Assistant Rector", "MINISTERS");
+  await admin.getByLabel("New photo", { exact: true }).setInputFiles({ name: "portrait.png", mimeType: "image/png", buffer: PNG });
+  await admin.getByRole("button", { name: "Upload photo" }).click();
+  await expect(admin.getByRole("status").filter({ hasText: "Photo saved." })).toBeVisible();
+  await expectNoAxeViolations(admin);
+
+  await admin.goto("/admin/content");
+  const story = admin.getByRole("region", { name: "\"Our story\" on the About page" });
+  await story.getByLabel("Year or date").first().fill("2015");
+  await story.getByRole("button", { name: "Save" }).click();
+  await expect(alertMessage(admin)).toBeVisible(); // a date without its sentence
+  await story.getByLabel("What happened (one sentence)").first().fill("A test moment.");
+  await story.getByRole("button", { name: "Save" }).click();
+  await expect(story.getByRole("status")).toBeVisible();
+
+  const portrait = page.getByRole("img", { name: "Portrait of Test Assistant" });
+  await gotoFresh(page, "/about", async () => {
+    await expect(portrait).toBeAttached({ timeout: 1000 });
+    await expect(page.getByRole("region", { name: "Our story" })).toContainText("A test moment.", { timeout: 1000 });
+  });
+  await expect(ministers.getByRole("heading", { level: 3 })).toHaveText(["Shephard Liswaniso", "Test Assistant"]);
+  await expect(page.getByRole("region", { name: "Youth leadership" })).toContainText("Test Chairperson");
+  await portrait.scrollIntoViewIfNeeded();
+  await expect(page.locator('img[alt="Portrait of Test Assistant"]')).toHaveJSProperty("complete", true);
+  expect(await page.locator('img[alt="Portrait of Test Assistant"]').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await expectNoAxeViolations(page);
+
+  await admin.goto("/admin/leadership");
+  await admin.getByRole("link", { name: "Test Chairperson" }).click();
+  await admin.getByRole("button", { name: "Delete Test Chairperson" }).click();
+  await expect(admin).toHaveURL(/\/admin\/leadership$/);
+  await gotoFresh(page, "/about", () => expect(page.getByRole("heading", { name: "Youth leadership" })).toHaveCount(0, { timeout: 1000 }));
+});
+
 test("every public page is accessible and fits a 360px screen", async ({ page }) => {
   for (const path of [
     "/",

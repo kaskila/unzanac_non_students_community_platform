@@ -4,7 +4,7 @@ import { ActionForm, SubmitButton } from "@/components/admin/action-form";
 import { CheckboxField, TextArea, TextField } from "@/components/admin/fields";
 import { ui } from "@/components/admin/ui";
 import { formatPhone } from "@/lib/phone";
-import type { SiteContentKey } from "@/lib/site-content";
+import { STORY_ROWS, type SiteContentKey } from "@/lib/site-content";
 import { latestPrivacyNotice, readSiteContent } from "@/server/services/site-content";
 import { requirePermission } from "@/server/session";
 import { publishPrivacyAction, saveSiteContentAction } from "./actions";
@@ -66,6 +66,17 @@ export default async function SiteContentPage() {
 
       {section("about", <>
         <TextArea id="field-about-body" name="body" label={t("about.body")} hint={t("markdownHint")} rows={10} maxLength={6000} defaultValue={site.about.body} />
+        <TextArea name="howWeRun" label={t("about.howWeRun")} hint={t("about.howWeRunHint")} rows={6} maxLength={3000} defaultValue={site.about.howWeRun} />
+      </>)}
+
+      {section("story", <>
+        {Array.from({ length: STORY_ROWS }, (_, i) => (
+          <fieldset key={i} className="space-y-3 rounded-md border border-line p-3">
+            <legend className="px-1 font-semibold">{t("story.row", { n: i + 1 })}</legend>
+            <TextField name={`story.${i}.when`} label={t("story.when")} maxLength={20} defaultValue={site.story.items[i]?.when} />
+            <TextArea name={`story.${i}.text`} label={t("story.text")} rows={2} maxLength={240} defaultValue={site.story.items[i]?.text} />
+          </fieldset>
+        ))}
       </>)}
 
       {section("contacts", <>

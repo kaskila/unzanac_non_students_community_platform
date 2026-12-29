@@ -8,16 +8,18 @@ import { ui } from "@/components/admin/ui";
 export type PhotoUploadStart = { uploadId: string; url: string; headers: Record<string, string> } | { error: string };
 
 type Props = {
-  texts: "Admin.homePhotos.upload" | "Admin.announcements.photo.upload" | "Admin.committees.photo.upload";
+  texts: "Admin.homePhotos.upload" | "Admin.announcements.photo.upload" | "Admin.committees.photo.upload" | "Admin.leadership.photo.upload";
+  /** Off for portraits: the person's name is the description. */
+  withDescription?: boolean;
   startAction: (alt: string, fileName: string, size: number) => Promise<PhotoUploadStart>;
   finishAction: (uploadId: string, alt: string) => Promise<{ ok?: boolean; error?: string }>;
 };
 
 type Phase = { name: "idle" } | { name: "uploading"; percent: number } | { name: "checking" } | { name: "done" } | { name: "error"; code: string };
 
-/** Upload a banner photo with its description: presigned PUT, then the server resizes it. */
-export function PhotoUpload({ texts, startAction, finishAction }: Props) {
-  const t = useTranslations(texts);
+/** Upload a photo with its description: presigned PUT, then the server resizes it. */
+export function PhotoUpload({ texts, withDescription = true, startAction, finishAction }: Props) {
+  const t = useTranslations(texts as "Admin.homePhotos.upload"); // every set has the same keys, except alt for portraits
   const te = useTranslations("Admin.form.errors");
   const fileInput = useRef<HTMLInputElement>(null);
   const altInput = useRef<HTMLInputElement>(null);
@@ -27,7 +29,7 @@ export function PhotoUpload({ texts, startAction, finishAction }: Props) {
   async function upload() {
     const file = fileInput.current?.files?.[0];
     const alt = altInput.current?.value.trim() ?? "";
-    if (!alt) return setPhase({ name: "error", code: "alt_required" });
+    if (withDescription && !alt) return setPhase({ name: "error", code: "alt_required" });
     if (!file) return setPhase({ name: "error", code: "no_file_chosen" });
     setPhase({ name: "uploading", percent: 0 });
     const start = await startAction(alt, file.name, file.size);
@@ -47,15 +49,17 @@ export function PhotoUpload({ texts, startAction, finishAction }: Props) {
 
   return (
     <div className="space-y-4">
-      <div>
-        <label htmlFor="photo-alt" className={ui.label}>
-          {t("alt")}
-        </label>
-        <p id="photo-alt-hint" className="mt-1 text-sm text-muted">
-          {t("altHint")}
-        </p>
-        <input ref={altInput} id="photo-alt" maxLength={200} aria-describedby="photo-alt-hint" disabled={busy} className={ui.input} />
-      </div>
+      {withDescription && (
+        <div>
+          <label htmlFor="photo-alt" className={ui.label}>
+            {t("alt")}
+          </label>
+          <p id="photo-alt-hint" className="mt-1 text-sm text-muted">
+            {t("altHint")}
+          </p>
+          <input ref={altInput} id="photo-alt" maxLength={200} aria-describedby="photo-alt-hint" disabled={busy} className={ui.input} />
+        </div>
+      )}
       <div>
         <label htmlFor="photo-file" className={ui.label}>
           {t("file")}

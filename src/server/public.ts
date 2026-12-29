@@ -7,6 +7,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { toWallClock } from "@/lib/dates";
 import { expandOccurrences, parseRRule, type Occurrence } from "@/lib/recurrence";
+import type { SlidePlace } from "@/generated/prisma/enums";
 import { TAGS } from "@/server/cache-tags";
 import { prisma } from "@/server/db";
 import { latestPrivacyNotice, readSiteContent } from "@/server/services/site-content";
@@ -299,19 +300,32 @@ export async function getPublicMaterial(slug: string) {
   return prisma.material.findFirst({ where: { slug, ...availableMaterialWhere(new Date()) }, select: materialSelect });
 }
 
-// ── Home page photos ──
+// ── Slider photos (home and About pages) ──
 
-export async function getHeroSlides() {
+export async function getHeroSlides(place: SlidePlace) {
   "use cache";
   cacheLife("public");
   cacheTag(TAGS.hero);
   const slides = await prisma.heroSlide.findMany({
-    where: { active: true, version: { not: null } },
+    where: { place, active: true, version: { not: null } },
     orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
     take: 8,
     select: { id: true, alt: true, version: true },
   });
   return slides.map((s) => ({ id: s.id, alt: s.alt, version: s.version! }));
+}
+
+// ── Leadership (About page) ──
+
+export async function getPublicLeaders() {
+  "use cache";
+  cacheLife("public");
+  cacheTag(TAGS.leaders);
+  return prisma.leader.findMany({
+    where: { isPublic: true },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    select: { id: true, team: true, name: true, role: true, message: true, photoVersion: true },
+  });
 }
 
 /** Slugs to prerender at build time (generateStaticParams). */

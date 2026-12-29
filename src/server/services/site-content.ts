@@ -4,6 +4,7 @@ import {
   parseSiteContent,
   SITE_CONTENT_KEYS,
   SITE_CONTENT_SCHEMAS,
+  STORY_ROWS,
   type SiteContent,
   type SiteContentKey,
 } from "@/lib/site-content";
@@ -28,7 +29,7 @@ export async function readSiteContent(): Promise<SiteContent> {
 }
 
 /**
- * Form fields → the JSON shape of a key. Contacts arrive as rows `contacts.0.role`, `contacts.0.name`, …;
+ * Form fields → the JSON shape of a key. Contacts and the story arrive as rows `contacts.0.role`, `story.0.when`, …;
  * rows left completely empty are dropped.
  */
 export function siteContentInput(key: SiteContentKey, values: Record<string, string>): unknown {
@@ -43,6 +44,13 @@ export function siteContentInput(key: SiteContentKey, values: Record<string, str
     }
     return { items };
   }
+  if (key === "story") {
+    const rows = Array.from({ length: STORY_ROWS }, (_, i) => ({
+      when: values[`story.${i}.when`]?.trim() ?? "",
+      text: values[`story.${i}.text`]?.trim() ?? "",
+    }));
+    return { items: rows.filter((r) => r.when || r.text) };
+  }
   const shape = SITE_CONTENT_SCHEMAS[key].shape as Record<string, unknown>;
   return Object.fromEntries(Object.keys(shape).map((field) => [field, values[field] ?? ""]));
 }
@@ -51,11 +59,11 @@ export async function saveSiteContent(actor: Actor, key: SiteContentKey, values:
   assertCanEdit(actor);
   const parsed = SITE_CONTENT_SCHEMAS[key].safeParse(siteContentInput(key, values));
   if (!parsed.success) {
-    // Contact paths come back as ["items", 0, "phone"]; the form names them "contacts.0.phone".
+    // Row paths come back as ["items", 0, "phone"]; the form names them "contacts.0.phone".
     throw new z.ZodError(
       parsed.error.issues.map((issue) => ({
         ...issue,
-        path: issue.path[0] === "items" ? ["contacts", ...issue.path.slice(1)] : issue.path,
+        path: issue.path[0] === "items" ? [key, ...issue.path.slice(1)] : issue.path,
       })),
     );
   }

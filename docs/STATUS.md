@@ -1,7 +1,7 @@
 # Project status
 
 **Updated:** 29 Dec 2026
-**Current branch:** `home-page` (from `announcements-page`)
+**Current branch:** `about-page` (from `home-page`)
 
 ## Done
 
@@ -67,6 +67,13 @@
 - "This week" leaves out the date already shown in the next service card. The card and the list share a calendar block (`src/components/public/date-block.tsx`); the card has Directions and Add to calendar buttons.
 - Committees: the first two on phones, three on a computer (order set in Admin → Committees), with "View more committees". With no photo they show a small icon beside the name.
 - Sections use the full page width on a computer, with "View more" beside the heading (below the cards on phones). "Watch and listen" is a dark band; "New here?" closes the page, with Plan your visit and Directions.
+
+### About page
+- `/about`: photo slider, intro, "Our story" (timeline), "How we run", ministers (the first one large, with an optional greeting), youth leadership, and the closing visit panel. Parts without content are left out.
+- Admin → Leadership: people with a name, role, section (ministers or youth), order and portrait (4:5, resized to 240/480/720 px). Names, roles and photos only: no contact details. Until ministers are added, the page shows the Rector from the home page welcome. While nobody in a section has a photo, their cards are short rows with initials.
+- Admin → About photos: the slider's own photos (`HeroSlide.place`); the built-in ones show until some are added. The story and "How we run" are under Site content.
+- Migration `20261229140000_about_page`.
+- Still needed: the congregation's history, "How we run" text, names and roles of ministers and youth leaders, portraits (with their consent; a parent's for anyone under 18).
 
 ## Decisions made
 

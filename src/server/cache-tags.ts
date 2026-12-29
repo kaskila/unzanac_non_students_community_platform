@@ -9,4 +9,5 @@ export const TAGS = {
   videos: "videos",
   materials: "materials",
   hero: "hero-slides",
+  leaders: "leaders",
 } as const;

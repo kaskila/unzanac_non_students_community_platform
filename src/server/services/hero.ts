@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { SlidePlace } from "@/generated/prisma/enums";
 import { audit } from "@/server/audit";
 import { prisma } from "@/server/db";
 import { ServiceError } from "@/server/errors";
@@ -6,28 +7,28 @@ import { fields } from "@/server/forms";
 import { can, type Actor } from "@/server/policy";
 import { assertPhotoSize, finishBannerUpload, removeBanner, startBannerUpload } from "@/server/services/banner";
 
-// Home page photos (the slider under the menu). Checking and resizing: src/server/services/banner.ts.
+// Photos of the sliders on the home and About pages. Checking and resizing: src/server/services/banner.ts.
 
 function assertCanEdit(actor: Actor) {
   if (!can(actor, "site.edit")) throw new ServiceError("forbidden");
 }
 
-export async function listSlidesForAdmin() {
-  return prisma.heroSlide.findMany({ orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] });
+export async function listSlidesForAdmin(place: SlidePlace) {
+  return prisma.heroSlide.findMany({ where: { place }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] });
 }
 
 const altSchema = fields.required(200);
 
 /** Step 1: create the slide (hidden until processed) and a presigned upload URL. */
-export async function startSlideUpload(actor: Actor, input: { alt: string; fileName: string; size: number }) {
+export async function startSlideUpload(actor: Actor, place: SlidePlace, input: { alt: string; fileName: string; size: number }) {
   assertCanEdit(actor);
   const alt = altSchema.safeParse(input.alt);
   if (!alt.success) throw new z.ZodError([{ code: "custom", path: ["alt"], message: "required", input: input.alt }]);
   assertPhotoSize(input.size); // before the slide is created
 
-  const last = await prisma.heroSlide.findFirst({ orderBy: { sortOrder: "desc" }, select: { sortOrder: true } });
+  const last = await prisma.heroSlide.findFirst({ where: { place }, orderBy: { sortOrder: "desc" }, select: { sortOrder: true } });
   const slide = await prisma.heroSlide.create({
-    data: { alt: alt.data, active: false, sortOrder: (last?.sortOrder ?? -1) + 1, createdById: actor.id },
+    data: { place, alt: alt.data, active: false, sortOrder: (last?.sortOrder ?? -1) + 1, createdById: actor.id },
   });
   return startBannerUpload(actor, "HERO", slide.id, input);
 }

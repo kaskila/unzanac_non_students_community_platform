@@ -26,6 +26,8 @@ export async function AdminNav() {
     group(t("nav.groupWebsite"), [
       { href: "/admin/content", label: t("nav.content"), show: can(actor, "site.edit") },
       { href: "/admin/home-photos", label: t("nav.homePhotos"), show: can(actor, "site.edit") },
+      { href: "/admin/about-photos", label: t("nav.aboutPhotos"), show: can(actor, "site.edit") },
+      { href: "/admin/leadership", label: t("nav.leadership"), show: can(actor, "site.edit") },
     ]),
     group(t("nav.groupPeople"), [
       { href: "/admin/register", label: t("nav.register"), show: can(actor, "register.view") },

@@ -89,6 +89,8 @@
       "media": "Media",
       "resources": "Resources",
       "homePhotos": "Home photos",
+      "aboutPhotos": "About photos",
+      "leadership": "Leadership",
       "groupContent": "Content",
       "groupWebsite": "Website",
       "groupPeople": "People"
@@ -510,8 +512,17 @@
       },
       "about": {
         "title": "\"About us\" page",
-        "intro": "Who the congregation is. Shown under About in the main menu.",
-        "body": "Text"
+        "intro": "Who the congregation is. Shown under About in the main menu, below the photos.",
+        "body": "Text",
+        "howWeRun": "How we run",
+        "howWeRunHint": "Optional: services, committees and who leads what. The same formatting works here. Leave empty to hide it."
+      },
+      "story": {
+        "title": "\"Our story\" on the About page",
+        "intro": "The key moments of the congregation, oldest first. Rows left empty are skipped; with none, the section is hidden.",
+        "row": "Moment {n}",
+        "when": "Year or date",
+        "text": "What happened (one sentence)"
       },
       "terms": {
         "title": "Terms of use",
@@ -654,6 +665,62 @@
         "checking": "Resizing the photo…",
         "done": "Photo added."
       }
+    },
+    "aboutPhotos": {
+      "title": "About photos",
+      "intro": "Photos of congregation life for the slider at the top of the About page. They are resized for phones automatically, and location data from the camera is removed.",
+      "empty": "No photos yet. Until you add some, the About page shows the built-in congregation photos.",
+      "active": "Show on the About page"
+    },
+    "leadership": {
+      "title": "Leadership",
+      "intro": "The ministers and youth leaders on the About page. Only names, roles and photos are shown. Ask each person first, and a parent for anyone under 18.",
+      "new": "Add a person",
+      "newTitle": "Add a person",
+      "back": "← Leadership",
+      "create": "Save and add a photo",
+      "save": "Save",
+      "hidden": "Hidden",
+      "noPhoto": "No photo",
+      "teams": {
+        "MINISTERS": "Ministers",
+        "YOUTH": "Youth leadership"
+      },
+      "empty": {
+        "MINISTERS": "Nobody added yet. The About page shows the Rector from Site content → Home page welcome.",
+        "YOUTH": "Nobody added yet. The section is hidden on the About page."
+      },
+      "fields": {
+        "name": "Name",
+        "role": "Role",
+        "roleHint": "E.g. Rector, Assistant Rector, Priest, Deacon, Chairperson, Secretary.",
+        "team": "Section",
+        "sortOrder": "Order",
+        "sortOrderHint": "Lower numbers show first. The first minister (the Rector) is shown large.",
+        "message": "Short greeting (optional)",
+        "messageHint": "Shown only for the first minister.",
+        "isPublic": "Show on the About page",
+        "isPublicHint": "Untick to hide the person without deleting them."
+      },
+      "photo": {
+        "title": "Photo",
+        "none": "No photo yet. The site shows their initials in a circle.",
+        "delete": "Delete photo",
+        "upload": {
+          "file": "New photo",
+          "fileHint": "JPG, PNG or WebP up to 10 MB. Upright photos work best: head and shoulders, good light, plain background.",
+          "submit": "Upload photo",
+          "uploading": "Uploading… {percent}%",
+          "progress": "Upload progress",
+          "checking": "Resizing the photo…",
+          "done": "Photo saved."
+        }
+      },
+      "remove": {
+        "title": "Remove from the site",
+        "intro": "Deletes this person and their photo. To hide them for a while, untick “Show on the About page” instead.",
+        "submit": "Delete {name}"
+      }
     }
   },
   "Content": {
@@ -780,7 +847,16 @@
     "download": "Download ({size})"
   },
   "About": {
-    "title": "About us"
+    "title": "About us",
+    "storyTitle": "Our story",
+    "howWeRunTitle": "How we run",
+    "ministersTitle": "Our ministers",
+    "ministersIntro": "The ministers who serve and care for the congregation.",
+    "youthTitle": "Youth leadership",
+    "youthIntro": "The young people who lead our youth.",
+    "portrait": "Portrait of {name}",
+    "visitTitle": "Come and worship with us",
+    "visitBody": "Everyone is welcome at our divine services."
   },
   "Contact": {
     "title": "Contact",
