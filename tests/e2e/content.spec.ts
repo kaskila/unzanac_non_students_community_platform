@@ -33,6 +33,7 @@ async function expectNoAxeViolations(page: Page) {
 }
 
 test("journey 1: an admin publishes an announcement and it appears on the home page", async ({ page }) => {
+  test.setTimeout(60_000); // a long flow (home page, list page and two announcements); allow for a busy machine
   const adminMenu = admin.getByRole("navigation", { name: "Admin menu" });
   await adminMenu.getByRole("link", { name: "Announcements" }).click();
   await expect(admin.getByRole("heading", { level: 1, name: "Announcements" })).toBeVisible();
@@ -61,7 +62,7 @@ test("journey 1: an admin publishes an announcement and it appears on the home p
   await expect(admin.getByRole("heading", { level: 1, name: "New announcement" })).toBeVisible();
   await admin.getByLabel("Title").fill("Draft notice");
   await admin.getByLabel("Text", { exact: true }).fill("Not ready yet.");
-  await admin.getByRole("button", { name: "Save draft" }).click();
+  await admin.getByRole("button", { name: "Save draft", exact: true }).click();
   await expect(admin).toHaveURL(/\/admin\/announcements$/);
 
   const section = page.getByRole("region", { name: "Announcements" });
@@ -73,8 +74,35 @@ test("journey 1: an admin publishes an announcement and it appears on the home p
   await section.getByRole("link", { name: "Youth day: sports & fellowship", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Youth day: sports & fellowship" })).toBeVisible();
   await expect(page.locator(".prose strong")).toHaveText("14:00");
-  await expect(page.getByText("Youth ·")).toBeVisible();
+  await expect(page.getByRole("article").getByText("Youth ·")).toBeVisible();
   await expectNoAxeViolations(page);
+
+  // The list page: a second, pinned announcement comes first in its own section.
+  await admin.getByRole("link", { name: "New announcement" }).click();
+  await admin.getByLabel("Title").fill("Annual thanksgiving service");
+  await admin.getByLabel("Text", { exact: true }).fill("Please come early and bring your family.");
+  await admin.getByLabel("Category").selectOption("SERVICES");
+  await admin.getByLabel(/^Pin/).check();
+  await admin.getByRole("button", { name: "Publish" }).click();
+  await expect(admin).toHaveURL(/\/admin\/announcements$/);
+
+  const pinned = page.getByRole("region", { name: "Pinned" });
+  await gotoFresh(page, "/announcements", () => expect(pinned).toContainText("Annual thanksgiving service", { timeout: 1000 }));
+  const latest = page.getByRole("region", { name: "Latest" });
+  await expect(latest).toContainText("Youth day: sports & fellowship");
+  await expect(latest).not.toContainText("Annual thanksgiving service");
+  await expect(page.getByRole("link", { name: "Join on WhatsApp" })).toHaveAttribute("href", /^https:\/\/chat\.whatsapp\.com\//);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await expectNoAxeViolations(page);
+
+  // The share link works on its own; tapping elsewhere on the card opens the announcement.
+  const card = latest.getByRole("listitem").filter({ hasText: "Youth day" });
+  const share = card.getByRole("link", { name: /Share on WhatsApp/ });
+  await share.click({ trial: true });
+  const box = (await card.boundingBox())!;
+  await card.click({ position: { x: box.width - 10, y: 10 } });
+  await expect(page.getByRole("heading", { level: 1, name: "Youth day: sports & fellowship" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "More announcements" })).toContainText("Annual thanksgiving service");
 });
 
 test("journey 2: a weekly service feeds the next service card, the schedule and the calendar file", async ({ page }) => {
@@ -228,6 +256,35 @@ test("home photos: uploaded, resized, and only the first one downloads with the 
     await admin.getByRole("button", { name: /^Delete photo/ }).first().click();
     await expect(admin.getByTestId("home-photo")).toHaveCount(1 - i);
   }
+});
+
+test("an announcement's optional photo: added to a draft, shown once published, then deleted", async ({ page }) => {
+  await admin.goto("/admin/announcements/new");
+  await admin.getByLabel("Title").fill("Choir concert photos");
+  await admin.getByLabel("Text", { exact: true }).fill("Thank you to everyone who came.");
+  await admin.getByRole("button", { name: "Save draft and add a photo" }).click();
+  await expect(admin).toHaveURL(/\/admin\/announcements\/[a-z0-9]+#photo$/);
+  await admin.getByLabel("Description", { exact: true }).fill("The choir after the concert");
+  await admin.getByLabel("New photo", { exact: true }).setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: PNG });
+  await admin.getByRole("button", { name: "Upload photo" }).click();
+  await expect(admin.getByRole("status").filter({ hasText: "Photo saved." })).toBeVisible();
+  await expectNoAxeViolations(admin);
+  await admin.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(admin.getByRole("link", { name: "View on the site" })).toBeVisible();
+
+  const photo = page.getByRole("img", { name: "The choir after the concert" });
+  await gotoFresh(page, "/announcements", () => expect(photo).toBeAttached({ timeout: 1000 }));
+  await expectNoAxeViolations(page);
+  await page.getByRole("link", { name: "Choir concert photos", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Choir concert photos" })).toBeVisible();
+  await expect(page.getByRole("article").locator('img[alt="The choir after the concert"]')).toBeVisible();
+
+  await admin.getByRole("button", { name: "Delete photo" }).click();
+  await expect(admin.getByText("No photo. The site shows an icon")).toBeVisible();
+  await gotoFresh(page, "/announcements", async () => {
+    await expect(page.getByRole("link", { name: "Choir concert photos", exact: true })).toBeVisible({ timeout: 1000 });
+    await expect(photo).toHaveCount(0, { timeout: 1000 });
+  });
 });
 
 test("a committee's photo: uploaded in admin, shown on its card and page, then deleted", async ({ page }) => {

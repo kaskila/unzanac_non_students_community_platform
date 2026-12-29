@@ -3,12 +3,15 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { CopyButton } from "@/components/admin/action-form";
 import { StatusBadge } from "@/components/admin/fields";
+import { PhotoSection } from "@/components/admin/photo-section";
 import { ui } from "@/components/admin/ui";
+import { uploadedPhoto } from "@/lib/hero";
 import { shareText } from "@/lib/share-text";
 import { siteUrl } from "@/lib/site";
 import { announcementState, getAnnouncementForAdmin } from "@/server/services/announcements";
 import { listCommitteesForAdmin } from "@/server/services/committees";
 import { requirePermission } from "@/server/session";
+import { deleteAnnouncementPhotoAction, finishAnnouncementPhotoAction, startAnnouncementPhotoAction } from "../actions";
 import { AnnouncementForm } from "../announcement-form";
 
 export default async function EditAnnouncementPage({ params }: PageProps<"/admin/announcements/[id]">) {
@@ -49,6 +52,14 @@ export default async function EditAnnouncementPage({ params }: PageProps<"/admin
           <CopyButton text={text} label={t("copyText")} copiedLabel={t("copied")} />
         </section>
       )}
+      {/* Before the form, so Publish stays the last step. */}
+      <PhotoSection
+        texts="Admin.announcements.photo"
+        photo={uploadedPhoto(announcement)}
+        deleteAction={announcement.photoVersion ? deleteAnnouncementPhotoAction.bind(null, announcement.id) : undefined}
+        startAction={startAnnouncementPhotoAction.bind(null, announcement.id)}
+        finishAction={finishAnnouncementPhotoAction}
+      />
       <AnnouncementForm announcement={announcement} committees={committees} />
     </div>
   );

@@ -306,8 +306,25 @@
         "saveDraft": "Save draft",
         "saveChanges": "Save changes",
         "unpublish": "Unpublish",
+        "addPhoto": "Save draft and add a photo",
         "archive": "Archive",
         "restore": "Restore as draft"
+      },
+      "photo": {
+        "title": "Photo (optional)",
+        "none": "No photo. The site shows an icon for the category.",
+        "delete": "Delete photo",
+        "upload": {
+          "alt": "Description",
+          "altHint": "What the photo shows, e.g. \"Young people playing football at the youth day\". Read out to blind visitors.",
+          "file": "New photo",
+          "fileHint": "JPG, PNG or WebP up to 10 MB. Wide photos work best; it is cropped to a banner shape, so posters with small text may be cut off. Ask the people in the photo first.",
+          "submit": "Upload photo",
+          "uploading": "Uploading… {percent}%",
+          "progress": "Upload progress",
+          "checking": "Resizing the photo…",
+          "done": "Photo saved."
+        }
       }
     },
     "events": {
@@ -683,6 +700,13 @@
     "title": "Announcements",
     "intro": "News and notices from the congregation.",
     "empty": "No announcements at the moment.",
+    "seeActivities": "See activities",
+    "pinnedTitle": "Pinned",
+    "latestTitle": "Latest",
+    "more": "More announcements",
+    "whatsappTitle": "Stay in touch",
+    "whatsappBody": "Join the congregation's WhatsApp group.",
+    "whatsappLink": "Join on WhatsApp",
     "back": "All announcements"
   },
   "Events": {

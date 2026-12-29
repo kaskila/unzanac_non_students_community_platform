@@ -50,20 +50,22 @@ enum AnnouncementCategory {
 }
 
 model Announcement {
-  id          String               @id @default(cuid())
-  slug        String               @unique
-  title       String
-  body        String // limited Markdown (src/lib/markdown.ts)
-  category    AnnouncementCategory @default(GENERAL)
-  committeeId String?
-  committee   Committee?           @relation(fields: [committeeId], references: [id], onDelete: SetNull)
-  pinned      Boolean              @default(false)
-  status      ContentStatus        @default(DRAFT)
-  publishAt   DateTime?            @db.Timestamptz(3) // set on publish; a future value means scheduled
-  expiresAt   DateTime?            @db.Timestamptz(3)
-  authorId    String
-  createdAt   DateTime             @default(now()) @db.Timestamptz(3)
-  updatedAt   DateTime             @updatedAt @db.Timestamptz(3)
+  id           String               @id @default(cuid())
+  slug         String               @unique
+  title        String
+  body         String // limited Markdown (src/lib/markdown.ts)
+  category     AnnouncementCategory @default(GENERAL)
+  committeeId  String?
+  committee    Committee?           @relation(fields: [committeeId], references: [id], onDelete: SetNull)
+  pinned       Boolean              @default(false)
+  photoVersion String? // optional photo, stored like a committee's
+  photoAlt     String?
+  status       ContentStatus        @default(DRAFT)
+  publishAt    DateTime?            @db.Timestamptz(3) // set on publish; a future value means scheduled
+  expiresAt    DateTime?            @db.Timestamptz(3)
+  authorId     String
+  createdAt    DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime             @updatedAt @db.Timestamptz(3)
 
   @@index([status, publishAt])
 }
@@ -359,6 +361,7 @@ enum UploadKind {
   MATERIAL // a Resources file; targetId = Material.id
   HERO // a home page photo; targetId = HeroSlide.id
   COMMITTEE // a committee's photo; targetId = Committee.id
+  ANNOUNCEMENT // an announcement's photo; targetId = Announcement.id
 }
 
 // Pending direct uploads: the presigned URL was issued but the upload isn't confirmed yet.

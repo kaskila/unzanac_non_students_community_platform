@@ -6,10 +6,11 @@ import { checkFile } from "@/lib/file-rules";
 import { HERO_ASPECT, HERO_AVIF_QUALITY, HERO_QUALITY, HERO_WIDTHS, heroImageKey } from "@/lib/hero";
 import { prisma } from "@/server/db";
 import { ServiceError } from "@/server/errors";
+import { fields } from "@/server/forms";
 import type { Actor } from "@/server/policy";
 import { storage, UPLOAD_URL_SECONDS } from "@/server/storage";
 
-// Banner photos for the home page slider and the committees. An admin uploads one photo; the server
+// Banner photos for the home page slider, committees and announcements. An admin uploads one photo; the server
 // checks it is really a JPG, PNG or WebP, then stores small copies cropped to the banner shape, so a
 // phone downloads ~20 KB (AVIF, or WebP on older phones) instead of a multi-megabyte camera file.
 // Re-encoding also drops EXIF data (such as GPS location). The original upload is deleted.
@@ -20,6 +21,15 @@ const MAX_BYTES = 10 * 1024 * 1024;
 
 export function assertPhotoSize(size: number) {
   if (!Number.isInteger(size) || size <= 0 || size > MAX_BYTES) throw new ServiceError("file_size");
+}
+
+const photoAltSchema = fields.required(200);
+
+/** Every photo needs a description for screen readers. */
+export function parsePhotoAlt(input: string): string {
+  const alt = photoAltSchema.safeParse(input);
+  if (!alt.success) throw new ServiceError("alt_required");
+  return alt.data;
 }
 
 /** Step 1: a presigned URL the browser uploads the photo to. */
