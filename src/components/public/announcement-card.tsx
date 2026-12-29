@@ -49,10 +49,14 @@ export function AnnouncementIcon({ category }: { category: AnnouncementCategory 
 
 type Announcement = Awaited<ReturnType<typeof getLiveAnnouncements>>[number];
 
-/** One announcement in a list, with its photo or its category's icon. The whole card opens it; "Share on WhatsApp" stays its own link. */
-export async function AnnouncementCard({ announcement: a }: { announcement: Announcement }) {
+/**
+ * One announcement in a list, with its photo or its category's icon. The whole card opens it;
+ * "Share on WhatsApp" stays its own link. `compact` (home page) leaves the photo out, to keep the
+ * data budget, and marks pinned ones in text.
+ */
+export async function AnnouncementCard({ announcement: a, compact = false }: { announcement: Announcement; compact?: boolean }) {
   const [tc, format] = await Promise.all([getTranslations("Content"), getFormatter()]);
-  const photo = uploadedPhoto(a);
+  const photo = compact ? null : uploadedPhoto(a);
   return (
     <li
       className={`${pub.linkCard} shadow-sm hover:border-azure-300 ${photo ? "space-y-3" : "flex gap-3"} ${a.pinned ? "border-l-4 border-l-azure-500" : ""}`}
@@ -64,6 +68,7 @@ export async function AnnouncementCard({ announcement: a }: { announcement: Anno
       )}
       <div className="min-w-0 flex-1">
         <p className="text-sm text-muted">
+          {compact && a.pinned && `${tc("pinned")} · `}
           {tc(`categories.${a.category}`)}
           {a.publishAt && ` · ${format.dateTime(a.publishAt, { dateStyle: "medium" })}`}
         </p>

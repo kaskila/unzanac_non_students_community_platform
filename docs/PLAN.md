@@ -95,15 +95,15 @@ All permission rules live in `src/server/policy.ts` and are covered by table-dri
 
 1. Header: name, "Plan a visit", "Join"
 2. Hero: one welcoming line, plus a **next service card** (date, time, venue, add to calendar, directions)
-3. Announcements: pinned items first, then the latest 3, each with "Share on WhatsApp"
-4. This week: the next 3–5 events
+3. Announcements: two at most, pinned first, each with "Share on WhatsApp", then "View more announcements". Hidden when there are none
+4. This week: up to 5 events besides the next service. Hidden when there are none
 5. Regular schedule, generated from recurring events marked "show in schedule"
-6. Committees: cards with "I'm interested"
+6. Committees: the first two as cards (three on a computer), then "View more committees"
 7. Latest video: one featured video card (thumbnail loaded only when scrolled into view, player only on tap), "More videos"
 8. Resources: the 3 newest materials with type and size, "All resources"
-9. New here: short text and a link to `/visit`
-10. Contacts: by role, with WhatsApp click-to-chat (`wa.me`) and a link to the map app
-11. Verse of the week (optional, editable)
+9. Contacts: by role, with WhatsApp click-to-chat (`wa.me`) and a link to the map app
+10. Verse of the week (optional, editable)
+11. New here: short text with links to `/visit` and `/church-finder`
 12. Footer: privacy notice, social links (YouTube, Facebook, WhatsApp channel), last updated
 
 ### Rules for the public site

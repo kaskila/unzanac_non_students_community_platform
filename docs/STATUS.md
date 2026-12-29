@@ -1,7 +1,7 @@
 # Project status
 
-**Updated:** 28 Dec 2026
-**Current branch:** `announcements-page` (from `main`)
+**Updated:** 29 Dec 2026
+**Current branch:** `home-page` (from `announcements-page`)
 
 ## Done
 
@@ -21,7 +21,7 @@
 
 ### M2 summary
 - Admin: **announcements** (draft, publish, schedule, expiry, pin, category, committee, archive, WhatsApp text to copy), **events** (one-off or repeating weekly / fortnightly / monthly by date / monthly by weekday / last weekday, optional last date; cancel or move a single date with a note), **committees** (create, edit, order, hide), **site content** (home welcome, location, visit page, contacts, social links, verse of the week, versioned privacy notice), dashboard with "nothing posted for 7 days" warning.
-- Public: home page with next service card, announcements (pinned first + latest 3), this week, regular schedule, committees, contacts, verse; `/announcements`, `/events` (list grouped by day), `/events/[slug]` + `/ics`, `/committees`, `/visit`, `/privacy`.
+- Public: home page with next service card, announcements, this week, regular schedule, committees, contacts, verse; `/announcements`, `/events` (list grouped by day), `/events/[slug]` + `/ics`, `/committees`, `/visit`, `/privacy`.
 - Public pages are prerendered and cached for 5 minutes (`cacheLife("public")`); admin saves call `updateTag()` so changes appear at once. Reads live in `src/server/public.ts`, writes in `src/server/services/*`.
 - Internal public links use `NavLink` (`next/link` with prefetch off) so visitors don't download pages they never open.
 
@@ -61,6 +61,12 @@
 - `/announcements`: "Pinned" and "Latest" sections; each card has an icon for its category, is tappable all over, and keeps its own "Share on WhatsApp" link. A "Stay in touch" panel links to the congregation's WhatsApp group (Site content → Social links; hidden when empty).
 - Each announcement's page has the icon, a share button and up to three more announcements.
 - Photos are optional: "Save draft and add a photo" on a new announcement, or the Photo section when editing one. Same checks, sizes and storage as committee photos (migration `20261229090000_announcement_photos`). The home page stays text-only to keep its data budget.
+
+### Home page redesign
+- Announcements and "This week" appear only when there is something to show. Announcements: two at most (pinned first), with "View more announcements" when there are more.
+- "This week" leaves out the date already shown in the next service card. The card and the list share a calendar block (`src/components/public/date-block.tsx`); the card has Directions and Add to calendar buttons.
+- Committees: the first two on phones, three on a computer (order set in Admin → Committees), with "View more committees". With no photo they show a small icon beside the name.
+- Sections use the full page width on a computer, with "View more" beside the heading (below the cards on phones). "Watch and listen" is a dark band; "New here?" closes the page, with Plan your visit and Directions.
 
 ## Decisions made
 

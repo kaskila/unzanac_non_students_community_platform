@@ -34,6 +34,12 @@ async function expectNoAxeViolations(page: Page) {
 
 test("journey 1: an admin publishes an announcement and it appears on the home page", async ({ page }) => {
   test.setTimeout(60_000); // a long flow (home page, list page and two announcements); allow for a busy machine
+  // Nothing published yet: the home page leaves both sections out.
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Announcements" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "This week" })).toHaveCount(0);
+
   const adminMenu = admin.getByRole("navigation", { name: "Admin menu" });
   await adminMenu.getByRole("link", { name: "Announcements" }).click();
   await expect(admin.getByRole("heading", { level: 1, name: "Announcements" })).toBeVisible();
@@ -103,6 +109,23 @@ test("journey 1: an admin publishes an announcement and it appears on the home p
   await card.click({ position: { x: box.width - 10, y: 10 } });
   await expect(page.getByRole("heading", { level: 1, name: "Youth day: sports & fellowship" })).toBeVisible();
   await expect(page.getByRole("region", { name: "More announcements" })).toContainText("Annual thanksgiving service");
+
+  // The home page shows two, pinned first; with a third there is a button to the rest.
+  await gotoFresh(page, "/", () => expect(section.getByRole("listitem")).toHaveCount(2, { timeout: 1000 }));
+  await expect(section.getByRole("listitem").first()).toContainText("Pinned · Divine services");
+  await expect(section.getByRole("link", { name: "View more announcements" })).toHaveCount(0);
+  await admin.getByRole("link", { name: "New announcement" }).click();
+  await admin.getByLabel("Title").fill("Church cleaning on Friday");
+  await admin.getByLabel("Text", { exact: true }).fill("Bring a cloth and a bucket.");
+  await admin.getByRole("button", { name: "Publish" }).click();
+  await expect(admin).toHaveURL(/\/admin\/announcements$/);
+  const more = section.getByRole("link", { name: "View more announcements" });
+  await gotoFresh(page, "/", () => expect(more).toBeVisible({ timeout: 1000 }));
+  await expect(section.getByRole("listitem")).toHaveCount(2);
+  await expect(section).toContainText("Church cleaning on Friday");
+  await expect(section).not.toContainText("Youth day");
+  await more.click();
+  await expect(page.getByRole("heading", { level: 1, name: "Announcements" })).toBeVisible();
 });
 
 test("journey 2: a weekly service feeds the next service card, the schedule and the calendar file", async ({ page }) => {
@@ -138,6 +161,9 @@ test("journey 2: a weekly service feeds the next service card, the schedule and 
   const card = page.getByTestId("next-service");
   await expect(card.getByRole("link", { name: "Divine service" })).toBeVisible();
   await expect(card).toContainText("UNZANAC church");
+  await expect(card.getByRole("link", { name: "Directions" })).toBeVisible();
+  // The only event this week is that service, which already has its card.
+  await expect(page.getByRole("heading", { name: "This week" })).toHaveCount(0);
   const weekday = new Intl.DateTimeFormat("en-ZM", { weekday: "long", timeZone: "Africa/Lusaka" }).format(start);
   await expect(page.getByRole("region", { name: "Regular schedule" })).toContainText(`Every ${weekday}`);
 
