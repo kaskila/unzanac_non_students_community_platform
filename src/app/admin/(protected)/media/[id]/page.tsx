@@ -1,7 +1,8 @@
 import { NavLink } from "@/components/public/nav-link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { ActionForm, SubmitButton } from "@/components/admin/action-form";
+import { ActionForm } from "@/components/admin/action-form";
+import { SubmitButton } from "@/components/admin/submit-button";
 import { CheckboxField, SelectField, StatusBadge, TextArea, TextField } from "@/components/admin/fields";
 import { ui } from "@/components/admin/ui";
 import { toLocalInput } from "@/lib/dates";

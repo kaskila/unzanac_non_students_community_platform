@@ -355,6 +355,9 @@
     },
     "form": {
       "saved": "Saved.",
+      "saving": "Saving…",
+      "deleting": "Deleting…",
+      "working": "Working…",
       "errors": {
         "check_fields": "Some details need checking:",
         "required": "This is required.",

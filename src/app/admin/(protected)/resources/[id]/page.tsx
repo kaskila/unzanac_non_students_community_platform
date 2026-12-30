@@ -4,6 +4,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { CopyButton } from "@/components/admin/action-form";
 import { StatusBadge } from "@/components/admin/fields";
 import { PhotoSection } from "@/components/admin/photo-section";
+import { SubmitButton } from "@/components/admin/submit-button";
 import { ui } from "@/components/admin/ui";
 import { formatBytes, kindLabel } from "@/lib/file-rules";
 import { materialPhoto } from "@/lib/material-photo";
@@ -53,9 +54,9 @@ export default async function EditResourcePage({ params }: PageProps<"/admin/res
         </p>
         {canDelete && (
           <form action={restoreMaterialAction.bind(null, material.id)}>
-            <button type="submit" className={ui.secondary}>
+            <SubmitButton variant="secondary" busy="working">
               {t("restore")}
-            </button>
+            </SubmitButton>
           </form>
         )}
       </div>
@@ -153,9 +154,9 @@ export default async function EditResourcePage({ params }: PageProps<"/admin/res
           </h2>
           <p className={ui.muted}>{t("deleteHelp", { days: PURGE_AFTER_DAYS })}</p>
           <form action={deleteMaterialAction.bind(null, material.id)}>
-            <button type="submit" className={ui.danger}>
+            <SubmitButton variant="danger" busy="deleting">
               {t("delete")}
-            </button>
+            </SubmitButton>
           </form>
         </section>
       )}

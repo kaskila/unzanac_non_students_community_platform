@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
+import { SubmitButton } from "@/components/admin/submit-button";
 import { ui } from "@/components/admin/ui";
 import { ADMIN_ROLES, type AdminRole } from "@/server/policy";
 import {
@@ -44,7 +45,7 @@ function LinkResult({ state, messageKey }: { state: LinkState; messageKey: "link
 
 export function InviteForm() {
   const t = useTranslations("Admin");
-  const [state, action, pending] = useActionState<LinkState, FormData>(inviteAction, {});
+  const [state, action] = useActionState<LinkState, FormData>(inviteAction, {});
   return (
     <form action={action} className="space-y-4">
       <p className={ui.muted}>{t("users.inviteHelp")}</p>
@@ -74,9 +75,9 @@ export function InviteForm() {
           </select>
         </div>
       </div>
-      <button type="submit" disabled={pending} className={ui.primary}>
+      <SubmitButton variant="primary" busy="working">
         {t("users.createInvite")}
-      </button>
+      </SubmitButton>
       <LinkResult state={state} messageKey="linkReady" />
     </form>
   );
@@ -96,9 +97,9 @@ export function UserActions({
   active: boolean;
 }) {
   const t = useTranslations("Admin");
-  const [roleState, roleAction, rolePending] = useActionState<ResultState, FormData>(changeRoleAction, {});
-  const [activeState, activeAction, activePending] = useActionState<ResultState, FormData>(setActiveAction, {});
-  const [resetState, resetAction, resetPending] = useActionState<LinkState, FormData>(resetLinkAction, {});
+  const [roleState, roleAction] = useActionState<ResultState, FormData>(changeRoleAction, {});
+  const [activeState, activeAction] = useActionState<ResultState, FormData>(setActiveAction, {});
+  const [resetState, resetAction] = useActionState<LinkState, FormData>(resetLinkAction, {});
   const error = roleState.error ?? activeState.error;
 
   return (
@@ -117,24 +118,24 @@ export function UserActions({
             ))}
           </select>
         </div>
-        <button type="submit" disabled={rolePending} className={ui.secondary}>
+        <SubmitButton variant="secondary" busy="saving">
           {t("users.save")}
-        </button>
+        </SubmitButton>
       </form>
       <div className="flex flex-wrap gap-2">
         <form action={activeAction}>
           <input type="hidden" name="userId" value={userId} />
           <input type="hidden" name="active" value={active ? "false" : "true"} />
-          <button type="submit" disabled={activePending} className={active ? ui.danger : ui.secondary}>
+          <SubmitButton variant={active ? "danger" : "secondary"} busy="working">
             {active ? t("users.deactivate") : t("users.reactivate")} <span className="sr-only">{name}</span>
-          </button>
+          </SubmitButton>
         </form>
         <form action={resetAction}>
           <input type="hidden" name="userId" value={userId} />
           <input type="hidden" name="email" value={email} />
-          <button type="submit" disabled={resetPending} className={ui.secondary}>
+          <SubmitButton variant="secondary" busy="working">
             {t("users.resetLink")} <span className="sr-only">{name}</span>
-          </button>
+          </SubmitButton>
         </form>
       </div>
       {error && (

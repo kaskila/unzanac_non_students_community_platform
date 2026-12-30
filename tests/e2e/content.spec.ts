@@ -125,8 +125,18 @@ test("journey 1: an admin publishes an announcement and it appears on the home p
   await admin.getByRole("link", { name: "New announcement" }).click();
   await admin.getByLabel("Title").fill("Church cleaning on Friday");
   await admin.getByLabel("Text", { exact: true }).fill("Bring a cloth and a bucket.");
-  await admin.getByRole("button", { name: "Publish" }).click();
+  // On a slow connection, a second press while saving must not publish it twice.
+  await admin.route(/\/admin\/announcements\/new/, async (route) => {
+    if (route.request().method() === "POST") await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  await admin.getByRole("button", { name: "Publish" }).dblclick();
+  const saving = admin.getByRole("button", { name: "Saving…" });
+  await expect(saving).toHaveAttribute("aria-disabled", "true");
+  await expect(admin.getByRole("button", { name: "Save draft", exact: true })).toHaveAttribute("aria-disabled", "true");
   await expect(admin).toHaveURL(/\/admin\/announcements$/);
+  await admin.unroute(/\/admin\/announcements\/new/);
+  await expect(admin.getByRole("link", { name: "Church cleaning on Friday" })).toHaveCount(1);
   const more = section.getByRole("link", { name: "View more announcements" });
   await gotoFresh(page, "/", () => expect(more).toBeVisible({ timeout: 1000 }));
   await expect(section.getByRole("listitem")).toHaveCount(2);
@@ -389,7 +399,7 @@ test("About page: story, ministers and youth leaders are added in admin; a portr
   await expect(alertMessage(admin)).toBeVisible(); // a date without its sentence
   await story.getByLabel("What happened (one sentence)").first().fill("A test moment.");
   await story.getByRole("button", { name: "Save" }).click();
-  await expect(story.getByRole("status")).toBeVisible();
+  await expect(story.getByRole("status")).toHaveText("Saved.");
 
   const portrait = page.getByRole("img", { name: "Portrait of Test Assistant" });
   await gotoFresh(page, "/about", async () => {

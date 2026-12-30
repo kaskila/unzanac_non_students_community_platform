@@ -96,6 +96,8 @@
 - Still needed: the regular programme (day, time, venue) and the dates of special events.
 
 ### Admin layout
+- **Loading (30 Dec 2026):** `loading.tsx` shows grey placeholders (`src/components/admin/skeleton.tsx`); a new section with pages of its own needs the same one-line `loading.tsx`. Each dashboard card loads on its own. A tapped menu link shows a spinner, and the phone menu closes when the page arrives.
+- Every admin submit button is `SubmitButton` (`submit-button.tsx`): a spinner with "Saving…", "Deleting…" or "Working…", and a second press is ignored (before, pressing Publish twice could create two). Placeholders and spinners stay still when animations are turned off.
 - **Speed (30 Dec 2026):** finishing sign-in ran 172 database queries, enough to leave the dashboard on "Loading…" for half a minute when a few admins signed in together on the local test database. Now 33. Keep it that way:
   - `getActor` starts with `await connection()`: with `partialPrefetching`, Next.js renders every page a second time to prepare a copy for the browser, which doubled every admin query.
   - Admin links use `NavLink` (no prefetching), like the public site; never `next/link` directly.

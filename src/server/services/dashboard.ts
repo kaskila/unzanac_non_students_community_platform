@@ -22,13 +22,31 @@ export type AttentionItem =
   | { kind: "noRector" }
   | { kind: "committeePhotos"; count: number };
 
-export async function contentOverview(actor: Actor, now: Date) {
-  const live = { status: "PUBLISHED" as const, publishAt: { lte: now }, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] };
-  const [liveCount, drafts, expiring, lastPost, coming, nextService, committees, withoutPhoto, videos, latest, ministers] = await Promise.all([
-    prisma.announcement.count({ where: live }),
+const liveWhere = (now: Date) => ({
+  status: "PUBLISHED" as const,
+  publishAt: { lte: now },
+  OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+});
+
+/** The four counts. Functions, so that each number loads on its own. */
+export function contentCounts(now: Date) {
+  return {
+    announcements: () => prisma.announcement.count({ where: liveWhere(now) }),
+    dates: async () => (await getUpcomingEvents(COMING_DAYS)).filter((d) => !d.occurrence.cancelled).length,
+    committees: () => prisma.committee.count({ where: { isPublic: true } }),
+    videos: () => prisma.video.count({ where: { status: "PUBLISHED" } }),
+  };
+}
+
+export async function attentionItems(actor: Actor, now: Date): Promise<AttentionItem[]> {
+  const [drafts, expiring, lastPost, coming, nextService, withoutPhoto, ministers] = await Promise.all([
     prisma.announcement.count({ where: { status: "DRAFT" } }),
     prisma.announcement.findMany({
-      where: { ...live, OR: undefined, expiresAt: { gt: now, lte: new Date(now.getTime() + EXPIRY_NOTICE_DAYS * DAY_MS) } },
+      where: {
+        status: "PUBLISHED",
+        publishAt: { lte: now },
+        expiresAt: { gt: now, lte: new Date(now.getTime() + EXPIRY_NOTICE_DAYS * DAY_MS) },
+      },
       select: { id: true, title: true, expiresAt: true },
       orderBy: { expiresAt: "asc" },
     }),
@@ -39,31 +57,29 @@ export async function contentOverview(actor: Actor, now: Date) {
     }),
     getUpcomingEvents(COMING_DAYS),
     getNextService(),
-    prisma.committee.count({ where: { isPublic: true } }),
     prisma.committee.count({ where: { isPublic: true, photoVersion: null } }),
-    prisma.video.count({ where: { status: "PUBLISHED" } }),
-    getLiveAnnouncements(LIST_LENGTH),
-    prisma.leader.findMany({ where: { team: "MINISTERS", isPublic: true }, select: { role: true } }),
+    can(actor, "site.edit") ? prisma.leader.findMany({ where: { team: "MINISTERS", isPublic: true }, select: { role: true } }) : null,
   ]);
-  const dates = coming.filter((d) => !d.occurrence.cancelled);
 
   const attention: AttentionItem[] = expiring.map((a) => ({ kind: "expiring", id: a.id, title: a.title, expiresAt: a.expiresAt! }));
   if (!lastPost?.publishAt || now.getTime() - lastPost.publishAt.getTime() > QUIET_DAYS * DAY_MS) attention.push({ kind: "quiet" });
-  if (!nextService) attention.push({ kind: dates.length ? "noService" : "noDates" });
+  if (!nextService) attention.push({ kind: coming.some((d) => !d.occurrence.cancelled) ? "noService" : "noDates" });
   if (drafts) attention.push({ kind: "drafts", count: drafts });
-  if (can(actor, "site.edit") && !ministers.some((m) => /^\s*rector\b/i.test(m.role))) attention.push({ kind: "noRector" });
+  if (ministers && !ministers.some((m) => /^\s*rector\b/i.test(m.role))) attention.push({ kind: "noRector" });
   if (withoutPhoto) attention.push({ kind: "committeePhotos", count: withoutPhoto });
+  return attention;
+}
 
+/** What visitors see now, with when each announcement ends. */
+export async function liveAnnouncements() {
+  const latest = await getLiveAnnouncements(LIST_LENGTH);
   const expiries = await prisma.announcement.findMany({ where: { id: { in: latest.map((a) => a.id) } }, select: { id: true, expiresAt: true } });
   const expiresAt = new Map(expiries.map((a) => [a.id, a.expiresAt]));
+  return latest.map((a) => ({ ...a, expiresAt: expiresAt.get(a.id) ?? null }));
+}
 
-  return {
-    attention,
-    counts: { announcements: liveCount, dates: dates.length, committees, videos },
-    nextService,
-    latest: latest.map((a) => ({ ...a, expiresAt: expiresAt.get(a.id) ?? null })),
-    coming: coming.slice(0, LIST_LENGTH),
-  };
+export async function comingDates() {
+  return (await getUpcomingEvents(COMING_DAYS)).slice(0, LIST_LENGTH);
 }
 
 /** The latest changes with who made them. Sign-ins are left to the full audit log. */

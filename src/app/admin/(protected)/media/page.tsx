@@ -1,6 +1,7 @@
 import { NavLink } from "@/components/public/nav-link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { ActionForm, SubmitButton } from "@/components/admin/action-form";
+import { ActionForm } from "@/components/admin/action-form";
+import { SubmitButton } from "@/components/admin/submit-button";
 import { StatusBadge, TextField } from "@/components/admin/fields";
 import { ui } from "@/components/admin/ui";
 import { readSiteContent } from "@/server/services/site-content";
@@ -27,7 +28,7 @@ export default async function MediaPage() {
         </h2>
         <ActionForm action={addVideoAction}>
           <TextField name="url" type="url" inputMode="url" label={t("url")} hint={t("urlHint")} required />
-          <SubmitButton>{t("add")}</SubmitButton>
+          <SubmitButton busy="working">{t("add")}</SubmitButton>
         </ActionForm>
       </section>
 
@@ -38,7 +39,7 @@ export default async function MediaPage() {
         {site.social.youtubeChannelId ? (
           <ActionForm action={importUploadsAction} savedMessage={t("imported")}>
             <p className={ui.muted}>{t("importHelp")}</p>
-            <SubmitButton variant="secondary">{t("import")}</SubmitButton>
+            <SubmitButton variant="secondary" busy="working">{t("import")}</SubmitButton>
           </ActionForm>
         ) : (
           <p className={ui.muted}>

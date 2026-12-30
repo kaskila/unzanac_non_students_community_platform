@@ -1,5 +1,6 @@
 import { getFormatter, getTranslations } from "next-intl/server";
-import { ActionForm, SubmitButton } from "@/components/admin/action-form";
+import { ActionForm } from "@/components/admin/action-form";
+import { SubmitButton } from "@/components/admin/submit-button";
 import { StatusBadge, TextField } from "@/components/admin/fields";
 import { ui } from "@/components/admin/ui";
 import { expandOccurrences } from "@/lib/recurrence";
@@ -41,9 +42,9 @@ export async function EventDates({ event }: { event: Event & { exceptions: Event
                 </p>
                 {exception ? (
                   <form action={restoreDateAction.bind(null, event.id, exception.id)}>
-                    <button type="submit" className={ui.secondary}>
+                    <SubmitButton variant="secondary" busy="working">
                       {t("restore")} <span className="sr-only">{label}</span>
-                    </button>
+                    </SubmitButton>
                   </form>
                 ) : (
                   <details>

@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { buttonKey, FormBusyContext } from "@/components/admin/submit-button";
 import { ui } from "@/components/admin/ui";
 import type { FormState } from "@/server/forms";
 
@@ -11,7 +12,8 @@ type Problem = { href: string | null; text: string };
  * Wraps a server action form for the admin area. Fields are passed in as (server-rendered)
  * children. On failure it shows an error summary at the top that links to each field and marks
  * the fields aria-invalid. Typed values are kept: the form is submitted without React's
- * automatic reset, so a validation error never wipes what the admin wrote.
+ * automatic reset, so a validation error never wipes what the admin wrote. A second press while
+ * saving is ignored, so nothing is created twice.
  */
 export function ActionForm({
   action,
@@ -29,6 +31,12 @@ export function ActionForm({
   const formRef = useRef<HTMLFormElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
   const [problems, setProblems] = useState<Problem[]>([]);
+  const [pressed, setPressed] = useState<string | null>(null);
+  const saving = useRef(false); // set at once, before `pending` has rendered
+
+  useEffect(() => {
+    if (!pending) saving.current = false;
+  }, [pending, state]);
 
   const message = (code: string) => (t.has(`errors.${code}`) ? t(`errors.${code}`) : t("errors.generic"));
 
@@ -56,7 +64,10 @@ export function ActionForm({
       className={className}
       onSubmit={(event) => {
         event.preventDefault();
-        const submitter = (event.nativeEvent as SubmitEvent).submitter;
+        if (saving.current) return;
+        saving.current = true;
+        const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+        setPressed(buttonKey(submitter?.name, submitter?.value));
         const formData = new FormData(event.currentTarget, submitter);
         startTransition(() => dispatch(formData));
       }}
@@ -75,32 +86,13 @@ export function ActionForm({
           )}
         </div>
       )}
-      {children}
-      {state.ok && !pending && (
-        <p role="status" className={ui.success}>
-          {savedMessage ?? t("saved")}
+      <FormBusyContext value={{ pending, pressed }}>{children}</FormBusyContext>
+      {(pending || state.ok) && (
+        <p role="status" className={pending ? "sr-only" : ui.success}>
+          {pending ? t("saving") : (savedMessage ?? t("saved"))}
         </p>
       )}
     </form>
-  );
-}
-
-/** Submit button that is disabled while its form is being saved. */
-export function SubmitButton({
-  children,
-  name,
-  value,
-  variant = "primary",
-}: {
-  children: ReactNode;
-  name?: string;
-  value?: string;
-  variant?: "primary" | "secondary" | "danger";
-}) {
-  return (
-    <button type="submit" name={name} value={value} className={ui[variant]}>
-      {children}
-    </button>
   );
 }
 

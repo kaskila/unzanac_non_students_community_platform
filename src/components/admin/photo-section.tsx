@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { getTranslations } from "next-intl/server";
 import { PhotoUpload } from "@/components/admin/photo-upload";
+import { SubmitButton } from "@/components/admin/submit-button";
 import { ui } from "@/components/admin/ui";
 import type { BannerPhoto } from "@/lib/hero";
 
@@ -27,9 +28,9 @@ export async function PhotoSection({ texts, photo, deleteAction, ...upload }: Pr
       )}
       {deleteAction && (
         <form action={deleteAction}>
-          <button type="submit" className={ui.danger}>
+          <SubmitButton variant="danger" busy="deleting">
             {t("delete")}
-          </button>
+          </SubmitButton>
         </form>
       )}
       <PhotoUpload texts={`${texts}.upload`} {...upload} />

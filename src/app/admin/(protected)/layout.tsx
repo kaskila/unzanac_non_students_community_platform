@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { NavLink } from "@/components/public/nav-link";
 import { getTranslations } from "next-intl/server";
+import { MenuSkeleton } from "@/components/admin/skeleton";
 import { AdminNav } from "./admin-nav";
 
 export default async function ProtectedLayout({ children }: LayoutProps<"/admin">) {
@@ -16,14 +17,15 @@ export default async function ProtectedLayout({ children }: LayoutProps<"/admin"
             <img src="/brand/emblem-80.webp" width={36} height={36} alt="" className="rounded ring-1 ring-white" />
             {t("title")}
           </NavLink>
-          <Suspense fallback={null}>
+          <Suspense fallback={<MenuSkeleton />}>
             <AdminNav />
           </Suspense>
         </div>
       </header>
       <main id="main" className="min-w-0 flex-1 px-4 py-6 lg:px-10 lg:py-8">
         <div className="mx-auto max-w-6xl">
-          <Suspense fallback={<p>{t("loading")}</p>}>{children}</Suspense>
+          {/* loading.tsx shows placeholders while the page reads the session and its data. */}
+          {children}
         </div>
       </main>
     </div>

@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { ActionForm, SubmitButton } from "@/components/admin/action-form";
+import { ActionForm } from "@/components/admin/action-form";
+import { SubmitButton } from "@/components/admin/submit-button";
 import { CheckboxField, StatusBadge, TextField } from "@/components/admin/fields";
 import { PhotoUpload } from "@/components/admin/photo-upload";
 import { ui } from "@/components/admin/ui";
@@ -61,9 +62,9 @@ export async function SlidesManager({ place }: { place: SlidePlace }) {
                   </SubmitButton>
                 </ActionForm>
                 <form action={deleteSlideAction.bind(null, slide.id)}>
-                  <button type="submit" className={ui.danger}>
+                  <SubmitButton variant="danger" busy="deleting">
                     {t("delete")} <span className="sr-only">({slide.alt})</span>
-                  </button>
+                  </SubmitButton>
                 </form>
               </li>
             ))}

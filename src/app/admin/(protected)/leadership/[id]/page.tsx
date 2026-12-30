@@ -2,6 +2,7 @@ import { NavLink } from "@/components/public/nav-link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { PhotoUpload } from "@/components/admin/photo-upload";
+import { SubmitButton } from "@/components/admin/submit-button";
 import { ui } from "@/components/admin/ui";
 import { heroImageUrl } from "@/lib/hero";
 import { getLeaderForAdmin } from "@/server/services/leaders";
@@ -31,9 +32,9 @@ export default async function EditLeaderPage({ params }: PageProps<"/admin/leade
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={heroImageUrl(leader.id, leader.photoVersion, 240)} alt={leader.name} width={240} height={300} className="w-40 rounded" />
             <form action={deleteLeaderPhotoAction.bind(null, leader.id)}>
-              <button type="submit" className={ui.danger}>
+              <SubmitButton variant="danger" busy="deleting">
                 {t("photo.delete")}
-              </button>
+              </SubmitButton>
             </form>
           </>
         ) : (
@@ -53,9 +54,9 @@ export default async function EditLeaderPage({ params }: PageProps<"/admin/leade
         </h2>
         <p className={ui.muted}>{t("remove.intro")}</p>
         <form action={deleteLeaderAction.bind(null, leader.id)}>
-          <button type="submit" className={ui.danger}>
+          <SubmitButton variant="danger" busy="deleting">
             {t("remove.submit", { name: leader.name })}
-          </button>
+          </SubmitButton>
         </form>
       </section>
     </div>

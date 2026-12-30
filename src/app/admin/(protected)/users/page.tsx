@@ -1,4 +1,5 @@
 import { getFormatter, getTranslations } from "next-intl/server";
+import { SubmitButton } from "@/components/admin/submit-button";
 import { ui } from "@/components/admin/ui";
 import { isAdminRole } from "@/server/policy";
 import { listAdmins, listPendingInvites } from "@/server/services/admins";
@@ -103,9 +104,9 @@ export default async function UsersPage() {
                 </div>
                 <form action={revokeInviteAction}>
                   <input type="hidden" name="inviteId" value={invite.id} />
-                  <button type="submit" className={ui.danger}>
+                  <SubmitButton variant="danger" busy="working">
                     {t("users.revoke")} <span className="sr-only">{invite.email}</span>
-                  </button>
+                  </SubmitButton>
                 </form>
               </li>
             ))}
