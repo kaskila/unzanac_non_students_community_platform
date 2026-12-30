@@ -22,6 +22,22 @@ export function heroSrcSet(slideId: string, version: string, format: HeroFormat 
   return HERO_WIDTHS.map((w) => `${heroImageUrl(slideId, version, w, format)} ${w}w`).join(", ");
 }
 
+/** What <NearPicture> and the admin previews need to show a banner photo. */
+export type BannerPhoto = { alt: string; src: string; srcSet: string; avifSrcSet: string; width: number; height: number };
+export const BANNER_SIZE = { width: 960, height: 960 * HERO_ASPECT };
+
+/** The uploaded photo of a committee or an announcement, or null when it has none. */
+export function uploadedPhoto(item: { id: string; photoVersion: string | null; photoAlt: string | null }): BannerPhoto | null {
+  if (!item.photoVersion) return null;
+  return {
+    ...BANNER_SIZE,
+    alt: item.photoAlt ?? "",
+    src: heroImageUrl(item.id, item.photoVersion, 960),
+    srcSet: heroSrcSet(item.id, item.photoVersion),
+    avifSrcSet: heroSrcSet(item.id, item.photoVersion, "avif"),
+  };
+}
+
 // ── Built-in photos (used until admins upload their own under Admin → Home photos) ──
 // Originals live in assets/hero-photos/ (not served); `npm run hero` writes the banners to public/hero/.
 

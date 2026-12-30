@@ -1,7 +1,7 @@
 # Project status
 
 **Updated:** 28 Dec 2026
-**Current branch:** `phone-usability` (from `main`)
+**Current branch:** `announcements-page` (from `main`)
 
 ## Done
 
@@ -56,6 +56,11 @@
 - Admin → Committees → (committee) → Photo: upload with a required description, or delete. Checking and resizing are shared with the home photos (`src/server/services/banner.ts`); same sizes, same `/images/hero/…` addresses. Migration `20261228150000_committee_photos`.
 - Photos load only when scrolled near (about 25 KB each on a phone).
 - Still needed: photos for eight committees, and approved descriptions, meeting times and contacts.
+
+### Announcements page design (28 Dec 2026)
+- `/announcements`: "Pinned" and "Latest" sections; each card has an icon for its category, is tappable all over, and keeps its own "Share on WhatsApp" link. A "Stay in touch" panel links to the congregation's WhatsApp group (Site content → Social links; hidden when empty).
+- Each announcement's page has the icon, a share button and up to three more announcements.
+- Photos are optional: "Save draft and add a photo" on a new announcement, or the Photo section when editing one. Same checks, sizes and storage as committee photos (migration `20261229090000_announcement_photos`). The home page stays text-only to keep its data budget.
 
 ## Decisions made
 

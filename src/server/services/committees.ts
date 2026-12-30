@@ -6,7 +6,7 @@ import { prisma } from "@/server/db";
 import { ServiceError } from "@/server/errors";
 import { fields } from "@/server/forms";
 import { can, type Actor } from "@/server/policy";
-import { finishBannerUpload, removeBanner, startBannerUpload } from "@/server/services/banner";
+import { finishBannerUpload, parsePhotoAlt, removeBanner, startBannerUpload } from "@/server/services/banner";
 
 function assertCanManage(actor: Actor) {
   if (!can(actor, "content.manage")) throw new ServiceError("forbidden");
@@ -68,14 +68,6 @@ export async function updateCommittee(actor: Actor, id: string, input: Record<st
 }
 
 // ── Photo (the banner on the committee's card and page) ──
-
-const photoAltSchema = fields.required(200);
-
-function parsePhotoAlt(input: string) {
-  const alt = photoAltSchema.safeParse(input);
-  if (!alt.success) throw new ServiceError("alt_required");
-  return alt.data;
-}
 
 export async function startCommitteePhotoUpload(actor: Actor, id: string, input: { alt: string; fileName: string; size: number }) {
   assertCanManage(actor);

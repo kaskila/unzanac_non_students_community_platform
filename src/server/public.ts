@@ -70,6 +70,9 @@ function liveAnnouncementWhere(now: Date) {
 }
 
 const announcementSelect = {
+  id: true,
+  photoVersion: true,
+  photoAlt: true,
   slug: true,
   title: true,
   body: true,

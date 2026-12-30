@@ -50,10 +50,10 @@ export function PageHeader({ title, intro, back }: { title: string; intro?: Reac
   );
 }
 
-export async function ShareOnWhatsApp({ text, title }: { text: string; title: string }) {
+export async function ShareOnWhatsApp({ text, title, button = false }: { text: string; title: string; button?: boolean }) {
   const t = await getTranslations("Content");
   return (
-    <a href={whatsAppShareUrl(text)} rel="noopener" className="relative inline-flex min-h-11 items-center">
+    <a href={whatsAppShareUrl(text)} rel="noopener" className={button ? pub.secondary : "relative inline-flex min-h-11 items-center"}>
       {t("shareWhatsApp")}
       <span className="sr-only">: {title}</span>
     </a>

@@ -6,6 +6,7 @@ import { prisma } from "@/server/db";
 import { ServiceError } from "@/server/errors";
 import { fields } from "@/server/forms";
 import { can, type Actor } from "@/server/policy";
+import { finishBannerUpload, parsePhotoAlt, removeBanner, startBannerUpload } from "@/server/services/banner";
 
 export const ANNOUNCEMENT_CATEGORIES = Object.values(AnnouncementCategory);
 export const ANNOUNCEMENT_INTENTS = ["save", "publish", "unpublish", "archive"] as const;
@@ -105,4 +106,33 @@ export async function saveAnnouncement(actor: Actor, id: string | null, input: R
     meta: { slug },
   });
   return created;
+}
+
+// ── Optional photo ──
+
+export async function startAnnouncementPhotoUpload(actor: Actor, id: string, input: { alt: string; fileName: string; size: number }) {
+  assertCanManage(actor);
+  parsePhotoAlt(input.alt);
+  if (!(await prisma.announcement.findUnique({ where: { id }, select: { id: true } }))) throw new ServiceError("not_found");
+  return startBannerUpload(actor, "ANNOUNCEMENT", id, input);
+}
+
+/** The old photo stays until the new one is ready, then its files are deleted. */
+export async function finishAnnouncementPhotoUpload(actor: Actor, uploadId: string, altInput: string) {
+  assertCanManage(actor);
+  const photoAlt = parsePhotoAlt(altInput);
+  const { targetId: id, version } = await finishBannerUpload("ANNOUNCEMENT", uploadId);
+  const before = await prisma.announcement.findUnique({ where: { id }, select: { photoVersion: true } });
+  await prisma.announcement.update({ where: { id }, data: { photoVersion: version, photoAlt } });
+  if (before?.photoVersion) await removeBanner(id, before.photoVersion);
+  await audit({ actorId: actor.id, action: "announcement.photo", entityType: "announcement", entityId: id });
+}
+
+export async function deleteAnnouncementPhoto(actor: Actor, id: string) {
+  assertCanManage(actor);
+  const announcement = await prisma.announcement.findUnique({ where: { id }, select: { photoVersion: true } });
+  if (!announcement?.photoVersion) return;
+  await prisma.announcement.update({ where: { id }, data: { photoVersion: null, photoAlt: null } });
+  await removeBanner(id, announcement.photoVersion);
+  await audit({ actorId: actor.id, action: "announcement.photo_delete", entityType: "announcement", entityId: id });
 }

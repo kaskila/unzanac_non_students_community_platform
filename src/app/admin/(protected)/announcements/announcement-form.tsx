@@ -81,6 +81,11 @@ export async function AnnouncementForm({
             </SubmitButton>
           </>
         )}
+        {!announcement && (
+          <SubmitButton name="intent" value="photo" variant="secondary">
+            {t("actions.addPhoto")}
+          </SubmitButton>
+        )}
         {status && status !== "ARCHIVED" && (
           <SubmitButton name="intent" value="archive" variant="danger">
             {t("actions.archive")}

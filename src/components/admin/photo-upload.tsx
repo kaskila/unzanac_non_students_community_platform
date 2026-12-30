@@ -8,7 +8,7 @@ import { ui } from "@/components/admin/ui";
 export type PhotoUploadStart = { uploadId: string; url: string; headers: Record<string, string> } | { error: string };
 
 type Props = {
-  texts: "Admin.homePhotos.upload" | "Admin.committees.photo.upload";
+  texts: "Admin.homePhotos.upload" | "Admin.announcements.photo.upload" | "Admin.committees.photo.upload";
   startAction: (alt: string, fileName: string, size: number) => Promise<PhotoUploadStart>;
   finishAction: (uploadId: string, alt: string) => Promise<{ ok?: boolean; error?: string }>;
 };
