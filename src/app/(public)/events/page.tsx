@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { ActivityActions, ActivityCard } from "@/components/public/activity";
+import { ActivityActions, ActivityCard, ActivityPicture } from "@/components/public/activity";
 import { DateBlock } from "@/components/public/date-block";
 import { NavLink } from "@/components/public/nav-link";
 import { repeatText, ScheduleList } from "@/components/public/schedule";
@@ -35,34 +35,42 @@ export default async function EventsPage() {
       {next && (
         // azure-500, the usual focus ring, is under 3:1 on azure-50, so this band uses azure-700.
         <section aria-labelledby="next-title" className="rounded-xl bg-azure-50 p-4 sm:p-6 [&_:focus-visible]:outline-azure-700">
-          <div className="flex gap-4 sm:gap-6">
-            <DateBlock date={next.occurrence.start} large />
+          <div className="sm:flex sm:items-start sm:gap-6">
             <div className="min-w-0 flex-1">
-              <p className={`inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wider ${live ? "text-danger" : "text-azure-700"}`}>
-                <span aria-hidden="true" className={`size-2 rounded-full ${live ? "bg-danger" : "bg-azure-700"}`} />
-                {live ? t("liveNow") : running ? t("happeningNow") : t("nextUp")}
-              </p>
-              <h2 id="next-title" className="mt-1 break-words text-2xl font-medium leading-tight tracking-tight sm:text-3xl">
-                <NavLink href={`/events/${next.event.slug}`} className="text-azure-900 no-underline hover:underline">
-                  {next.event.title}
-                </NavLink>
-              </h2>
-              <p className="mt-2 font-semibold">
-                <When start={next.occurrence.start} end={next.occurrence.end} />
-              </p>
-              <p className={`break-words ${pub.muted}`}>{[next.event.venue, next.event.audience, repeats].filter(Boolean).join(" · ")}</p>
-              <div className="mt-1.5 empty:hidden">
-                <OccurrenceBadges cancelled={false} moved={next.occurrence.moved} note={next.occurrence.note} />
+              <div className="flex gap-4 sm:gap-6">
+                <DateBlock date={next.occurrence.start} large />
+                <div className="min-w-0 flex-1">
+                  <p className={`inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wider ${live ? "text-danger" : "text-azure-700"}`}>
+                    <span aria-hidden="true" className={`size-2 rounded-full ${live ? "bg-danger" : "bg-azure-700"}`} />
+                    {live ? t("liveNow") : running ? t("happeningNow") : t("nextUp")}
+                  </p>
+                  <h2 id="next-title" className="mt-1 break-words text-2xl font-medium leading-tight tracking-tight sm:text-3xl">
+                    <NavLink href={`/events/${next.event.slug}`} className="text-azure-900 no-underline hover:underline">
+                      {next.event.title}
+                    </NavLink>
+                  </h2>
+                  <p className="mt-2 font-semibold">
+                    <When start={next.occurrence.start} end={next.occurrence.end} />
+                  </p>
+                  <p className={`break-words ${pub.muted}`}>{[next.event.venue, next.event.audience, repeats].filter(Boolean).join(" · ")}</p>
+                  <div className="mt-1.5 empty:hidden">
+                    <OccurrenceBadges cancelled={false} moved={next.occurrence.moved} note={next.occurrence.note} />
+                  </div>
+                </div>
+              </div>
+              <div className="mt-5 space-y-3">
+                {live && (
+                  <a href={live} rel="noopener" className={`${pub.primary} max-sm:w-full`}>
+                    {t("watchLive")}
+                  </a>
+                )}
+                <ActivityActions {...next} />
               </div>
             </div>
-          </div>
-          <div className="mt-5 space-y-3">
-            {live && (
-              <a href={live} rel="noopener" className={`${pub.primary} max-sm:w-full`}>
-                {t("watchLive")}
-              </a>
-            )}
-            <ActivityActions {...next} />
+            {/* Below the buttons on phones, so a tall poster never pushes the date and time off the screen. */}
+            <div className="mt-5 empty:hidden sm:mt-0 sm:w-56 sm:shrink-0">
+              <ActivityPicture event={next.event} sizes="(min-width: 640px) 224px, 100vw" maxHeight={28} />
+            </div>
           </div>
         </section>
       )}

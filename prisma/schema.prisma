@@ -85,6 +85,9 @@ model Event {
   isService      Boolean          @default(false) // a divine service: feeds the "Next service" card
   livestreamUrl  String? // shows a "Live now" banner while an occurrence is running
   showInSchedule Boolean          @default(false)
+  photoVersion   String? // optional picture, such as a poster; stored like an announcement's, never cropped
+  photoAspect    Float? // height / width
+  photoAlt       String?
   committeeId    String?
   committee      Committee?       @relation(fields: [committeeId], references: [id], onDelete: SetNull)
   status         ContentStatus    @default(DRAFT)
@@ -368,6 +371,7 @@ enum UploadKind {
   COMMITTEE // a committee's photo; targetId = Committee.id
   ANNOUNCEMENT // an announcement's photo; targetId = Announcement.id
   LEADER // a leader's portrait; targetId = Leader.id
+  EVENT // an event's picture; targetId = Event.id
 }
 
 // Pending direct uploads: the presigned URL was issued but the upload isn't confirmed yet.

@@ -18,8 +18,8 @@ export function heroImageUrl(slideId: string, version: string, width: number, fo
   return `/images/hero/${slideId}/${version}-${width}.${format}`;
 }
 
-export function heroSrcSet(slideId: string, version: string, format: HeroFormat = "webp"): string {
-  return HERO_WIDTHS.map((w) => `${heroImageUrl(slideId, version, w, format)} ${w}w`).join(", ");
+export function heroSrcSet(slideId: string, version: string, format: HeroFormat = "webp", widths: readonly number[] = HERO_WIDTHS): string {
+  return widths.map((w) => `${heroImageUrl(slideId, version, w, format)} ${w}w`).join(", ");
 }
 
 /** What <NearPicture> and the admin previews need to show a banner photo. */
@@ -29,17 +29,21 @@ export const BANNER_SIZE = { width: 960, height: 960 * HERO_ASPECT };
 type PhotoFields = { id: string; photoVersion: string | null; photoAlt: string | null; /** height / width, when not a banner */ photoAspect?: number | null };
 
 /** The uploaded photo of a committee or an announcement, or null when it has none. */
-export function uploadedPhoto(item: PhotoFields): BannerPhoto | null {
+export function uploadedPhoto(item: PhotoFields, widths: readonly number[] = HERO_WIDTHS): BannerPhoto | null {
   if (!item.photoVersion) return null;
   return {
     width: BANNER_SIZE.width,
     height: Math.round(BANNER_SIZE.width * (item.photoAspect ?? HERO_ASPECT)),
     alt: item.photoAlt ?? "",
     src: heroImageUrl(item.id, item.photoVersion, 960),
-    srcSet: heroSrcSet(item.id, item.photoVersion),
-    avifSrcSet: heroSrcSet(item.id, item.photoVersion, "avif"),
+    srcSet: heroSrcSet(item.id, item.photoVersion, "webp", widths),
+    avifSrcSet: heroSrcSet(item.id, item.photoVersion, "avif", widths),
   };
 }
+
+/** Events also show their picture small, in the list of activities, so they keep a 240px copy. */
+export const EVENT_PHOTO_WIDTHS = [240, ...HERO_WIDTHS] as const;
+export const eventPhoto = (event: PhotoFields) => uploadedPhoto(event, EVENT_PHOTO_WIDTHS);
 
 // ── Built-in photos (used until admins upload their own under Admin → Home photos) ──
 // Originals live in assets/hero-photos/ (not served); `npm run hero` writes the banners to public/hero/.

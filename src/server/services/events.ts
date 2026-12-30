@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { parseLocalDateTime } from "@/lib/dates";
+import { EVENT_PHOTO_WIDTHS } from "@/lib/hero";
 import { buildRRule, isOccurrence, RECURRENCE_CHOICES } from "@/lib/recurrence";
 import { uniqueSlug } from "@/lib/slug";
 import type { ContentStatus } from "@/generated/prisma/client";
@@ -8,6 +9,7 @@ import { prisma } from "@/server/db";
 import { ServiceError } from "@/server/errors";
 import { fields } from "@/server/forms";
 import { can, type Actor } from "@/server/policy";
+import { finishBannerUpload, parsePhotoAlt, removeBanner, startBannerUpload } from "@/server/services/banner";
 
 export const EVENT_INTENTS = ["save", "publish", "unpublish", "archive"] as const;
 export type EventIntent = (typeof EVENT_INTENTS)[number];
@@ -128,6 +130,38 @@ export async function saveEvent(actor: Actor, id: string | null, input: Record<s
     meta: { slug },
   });
   return created;
+}
+
+// ── Optional picture ──
+
+export async function startEventPhotoUpload(actor: Actor, id: string, input: { alt: string; fileName: string; size: number }) {
+  assertCanManage(actor);
+  parsePhotoAlt(input.alt);
+  if (!(await prisma.event.findUnique({ where: { id }, select: { id: true } }))) throw new ServiceError("not_found");
+  return startBannerUpload(actor, "EVENT", id, input);
+}
+
+/** The old picture stays until the new one is ready, then its files are deleted. */
+export async function finishEventPhotoUpload(actor: Actor, uploadId: string, altInput: string) {
+  assertCanManage(actor);
+  const photoAlt = parsePhotoAlt(altInput);
+  const { targetId: id, version, aspect } = await finishBannerUpload("EVENT", uploadId, undefined, {
+    widths: EVENT_PHOTO_WIDTHS,
+    aspect: "full", // often a poster, so nothing is cut off
+  });
+  const before = await prisma.event.findUnique({ where: { id }, select: { photoVersion: true } });
+  await prisma.event.update({ where: { id }, data: { photoVersion: version, photoAlt, photoAspect: aspect } });
+  if (before?.photoVersion) await removeBanner(id, before.photoVersion, EVENT_PHOTO_WIDTHS);
+  await audit({ actorId: actor.id, action: "event.photo", entityType: "event", entityId: id });
+}
+
+export async function deleteEventPhoto(actor: Actor, id: string) {
+  assertCanManage(actor);
+  const event = await prisma.event.findUnique({ where: { id }, select: { photoVersion: true } });
+  if (!event?.photoVersion) return;
+  await prisma.event.update({ where: { id }, data: { photoVersion: null, photoAlt: null, photoAspect: null } });
+  await removeBanner(id, event.photoVersion, EVENT_PHOTO_WIDTHS);
+  await audit({ actorId: actor.id, action: "event.photo_delete", entityType: "event", entityId: id });
 }
 
 // ── Single dates of a recurring event ──

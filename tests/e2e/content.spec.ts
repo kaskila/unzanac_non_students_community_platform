@@ -343,6 +343,46 @@ test("an announcement's optional photo: added to a draft, shown once published, 
   });
 });
 
+test("an event's optional picture: added to a draft, shown whole once published, then deleted", async ({ page }) => {
+  const day = toLocalInput(new Date(Date.now() + 40 * 86_400_000)).slice(0, 10);
+  await admin.goto("/admin/events/new");
+  await admin.getByLabel("Title").fill("Choir festival");
+  await admin.getByLabel("Starts (first date)").fill(`${day}T14:00`);
+  await admin.getByLabel("Ends", { exact: true }).fill(`${day}T17:00`);
+  await admin.getByLabel("Venue").fill("UNZANAC church");
+  await admin.getByRole("button", { name: "Save draft and add a picture" }).click();
+  await expect(admin).toHaveURL(/\/admin\/events\/[a-z0-9]+#photo$/);
+  await admin.getByLabel("What the picture shows", { exact: true }).fill("Poster of the choir festival");
+  const poster = await sharp({ create: { width: 300, height: 450, channels: 3, background: "#2f6fa8" } }).png().toBuffer();
+  await admin.getByLabel("New picture", { exact: true }).setInputFiles({ name: "poster.png", mimeType: "image/png", buffer: poster });
+  await admin.getByRole("button", { name: "Save picture" }).click();
+  await expect(admin.getByRole("status").filter({ hasText: "Picture saved." })).toBeVisible();
+  await expectNoAxeViolations(admin);
+  await admin.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(admin.getByRole("link", { name: "View on the site" })).toBeVisible();
+
+  const inList = page.getByRole("listitem").filter({ hasText: "Choir festival" }).getByRole("img", { name: "Poster of the choir festival" });
+  await gotoFresh(page, "/events", () => expect(inList).toBeAttached({ timeout: 1000 }));
+  await expectNoAxeViolations(page);
+  await page.getByRole("link", { name: "Choir festival" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Choir festival" })).toBeVisible();
+  await expect(page).toHaveTitle(/Choir festival/);
+  const picture = page.getByRole("article").locator('img[alt="Poster of the choir festival"]');
+  await picture.or(page.getByRole("article").getByRole("img", { name: "Poster of the choir festival" })).first().scrollIntoViewIfNeeded();
+  await expect(picture).toHaveJSProperty("complete", true);
+  const shape = await picture.evaluate((img: HTMLImageElement) => [img.naturalHeight / img.naturalWidth, img.clientHeight / img.clientWidth]);
+  expect(shape[0]).toBeCloseTo(1.5, 1);
+  expect(shape[1]).toBeCloseTo(1.5, 1);
+  await expectNoAxeViolations(page);
+
+  await admin.getByRole("button", { name: "Delete picture" }).click();
+  await expect(admin.getByText("No picture. The site shows the date only.")).toBeVisible();
+  await gotoFresh(page, "/events", async () => {
+    await expect(page.getByRole("link", { name: "Choir festival" })).toBeVisible({ timeout: 1000 });
+    await expect(page.getByRole("img", { name: "Poster of the choir festival" })).toHaveCount(0, { timeout: 1000 });
+  });
+});
+
 test("a committee's photo: uploaded in admin, shown on its card and page, then deleted", async ({ page }) => {
   await admin.goto("/admin/committees");
   await admin.getByRole("link", { name: "Catering" }).click();

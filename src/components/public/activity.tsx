@@ -1,9 +1,11 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { DateBlock } from "@/components/public/date-block";
+import { NearPicture } from "@/components/public/near-picture";
 import { NavLink } from "@/components/public/nav-link";
 import { repeatText } from "@/components/public/schedule";
 import { SocialIcon } from "@/components/public/social-icon";
 import { OccurrenceBadges, pub, When } from "@/components/public/ui";
+import { eventPhoto } from "@/lib/hero";
 import { shareText, whatsAppShareUrl } from "@/lib/share-text";
 import { siteUrl } from "@/lib/site";
 import type { DatedEvent } from "@/server/public";
@@ -63,13 +65,25 @@ export async function ActivityActions({ event, occurrence }: DatedEvent) {
   );
 }
 
+/** The activity's whole picture, when it has one; a tall poster stays under `maxHeight` (rem). */
+export function ActivityPicture({ event, sizes, maxHeight }: Pick<DatedEvent, "event"> & { sizes: string; maxHeight: number }) {
+  const photo = eventPhoto(event);
+  if (!photo) return null;
+  return (
+    <div style={{ maxWidth: `${((maxHeight * photo.width) / photo.height).toFixed(2)}rem` }}>
+      <NearPicture {...photo} sizes={sizes} className="w-full overflow-hidden rounded-lg bg-azure-100" />
+    </div>
+  );
+}
+
 /** One date in the "Coming up" list; the whole card opens the activity's page. */
 export async function ActivityCard({ event, occurrence }: DatedEvent) {
   const repeats = await repeatText(event);
+  const photo = eventPhoto(event);
   return (
-    <li className={`${pub.linkCard} flex gap-3 shadow-sm hover:border-azure-300`}>
+    <li className={`${pub.linkCard} grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_1fr] gap-x-3 shadow-sm sm:grid-cols-[auto_minmax(0,1fr)_auto] hover:border-azure-300`}>
       <DateBlock date={occurrence.start} />
-      <div className="min-w-0 flex-1">
+      <div className="col-start-2 row-span-2 row-start-1">
         {/* azure-700, not azure-500: the lighter blue fails contrast at this size. */}
         <h4 className="break-words text-[17px] font-normal leading-snug sm:text-lg sm:leading-snug">
           <NavLink href={`/events/${event.slug}`} className={`${pub.cardLink} text-azure-700 no-underline`}>
@@ -84,6 +98,14 @@ export async function ActivityCard({ event, occurrence }: DatedEvent) {
           <OccurrenceBadges cancelled={occurrence.cancelled} moved={occurrence.moved} note={occurrence.note} />
         </div>
       </div>
+      {/* Under the date on phones, so the text keeps its full width; on the right on wider screens. */}
+      {photo && (
+        <NearPicture
+          {...photo}
+          sizes="(min-width: 640px) 80px, 56px"
+          className="col-start-1 row-start-2 mt-2 w-14 self-start overflow-hidden rounded border border-line bg-azure-100 sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:mt-0 sm:w-20"
+        />
+      )}
     </li>
   );
 }

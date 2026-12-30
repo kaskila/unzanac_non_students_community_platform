@@ -12,6 +12,7 @@ type Props = {
     | "Admin.homePhotos.upload"
     | "Admin.announcements.photo.upload"
     | "Admin.committees.photo.upload"
+    | "Admin.events.photo.upload"
     | "Admin.leadership.photo.upload"
     | "Admin.resources.photo.upload";
   /** Off for portraits: the person's name is the description. */

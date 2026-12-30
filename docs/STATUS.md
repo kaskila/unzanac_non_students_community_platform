@@ -91,8 +91,9 @@
 - `/events` (menu: Activities): "Next up" on a light band ("Happening now" or "Live now" once it has started), the regular schedule, then "Coming up" by month, a year ahead. A list, not a calendar grid: easier on a small phone.
 - A repeating activity is listed once under "Coming up", with its next date, so it does not bury one-off events; cancelled, moved and annotated dates always show (`src/lib/activities.ts`).
 - Each activity's page: date, venue and audience on the band with Directions, Add to calendar and Share; then details, committee, next dates and the videos linked to it (Admin → Media). A one-off that is over keeps its page and says so.
+- **Pictures (optional):** Admin → Events → (event) → Picture, or "Save draft and add a picture" on a new event; same checks, storage and whole-picture rule as announcements, plus a 240px copy for the list. Shown small under "Coming up", larger on "Next up" and the activity's page. The home page stays without them, to keep its data budget. Migration `20261230120000_event_photos`.
 - Directions use the activity's map link, or lead to the church when there is none, so activities elsewhere need one.
-- **Agreed next:** (2) a poster and a type for each activity, with filter buttons; (3) past activities with their videos, which can also serve as the concert pages planned for Media.
+- **Agreed next:** (2) a type for each activity, with filter buttons; (3) past activities with their videos, which can also serve as the concert pages planned for Media.
 - Still needed: the regular programme (day, time, venue) and the dates of special events.
 
 ### Admin layout

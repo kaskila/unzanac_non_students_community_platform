@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { ActivityActions } from "@/components/public/activity";
+import { ActivityActions, ActivityPicture } from "@/components/public/activity";
 import { DateBlock } from "@/components/public/date-block";
 import { NavLink } from "@/components/public/nav-link";
 import { repeatText } from "@/components/public/schedule";
@@ -94,6 +94,9 @@ async function EventDetail({ params }: Pick<Props, "params">) {
         )}
       </div>
 
+      <div className="mt-6 empty:hidden">
+        <ActivityPicture event={event} sizes="(min-width: 928px) 896px, 100vw" maxHeight={45} />
+      </div>
       {event.details && <Prose source={event.details} className="mt-6 break-words" />}
       {event.committee?.isPublic && (
         <p className="mt-4">

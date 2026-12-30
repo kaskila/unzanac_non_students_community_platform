@@ -230,7 +230,9 @@
             "archive": "archived an event",
             "cancel_date": "cancelled one date of an event",
             "move_date": "moved one date of an event",
-            "restore_date": "restored one date of an event"
+            "restore_date": "restored one date of an event",
+            "photo": "changed the picture of an event",
+            "photo_delete": "removed the picture of an event"
           },
           "video": {
             "create": "added a video",
@@ -509,8 +511,25 @@
         "saveDraft": "Save draft",
         "saveChanges": "Save changes",
         "unpublish": "Unpublish",
+        "addPhoto": "Save draft and add a picture",
         "archive": "Archive",
         "restore": "Restore as draft"
+      },
+      "photo": {
+        "title": "Picture (optional)",
+        "none": "No picture. The site shows the date only.",
+        "delete": "Delete picture",
+        "upload": {
+          "alt": "What the picture shows",
+          "altHint": "For example \"Poster of the choral concert\". Read out to blind visitors.",
+          "file": "New picture",
+          "fileHint": "JPG, PNG or WebP up to 10 MB, such as a poster. The whole picture is shown. Ask the people in a photo first.",
+          "submit": "Save picture",
+          "uploading": "Uploading… {percent}%",
+          "progress": "Upload progress",
+          "checking": "Resizing the picture…",
+          "done": "Picture saved."
+        }
       },
       "dates": {
         "title": "Upcoming dates",
