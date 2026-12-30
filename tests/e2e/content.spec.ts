@@ -297,7 +297,7 @@ test("home photos: uploaded, resized, and only the first one downloads with the 
   expect(response.headers()["content-type"]).toMatch(/^image\/(avif|webp)$/);
   expect(response.headers()["cache-control"]).toContain("immutable");
 
-  await page.getByRole("button", { name: "Next photo" }).click();
+  await page.getByRole("button", { name: "Photo 2 of 2" }).click();
   await expect(page.getByRole("img", { name: "The choir on Easter Sunday" })).toBeAttached();
 
   // Clean up so other spec files see the home page without photos.

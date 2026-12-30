@@ -15,10 +15,10 @@ export async function VisitPanel({ title, body }: { title: string; body: string 
           <p className="mt-1">{body}</p>
         </div>
         <p className="mt-5 flex flex-wrap gap-3 md:mt-0 md:shrink-0">
-          <NavLink href="/visit" className={pub.primary}>
+          <NavLink href="/visit" className={pub.pillPrimary}>
             {t("newHereLink")}
           </NavLink>
-          <NavLink href="/church-finder" className={pub.secondary}>
+          <NavLink href="/church-finder" className={`${pub.pill} bg-white`}>
             {t("directions")}
           </NavLink>
         </p>

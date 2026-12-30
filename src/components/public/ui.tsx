@@ -32,6 +32,9 @@ export const pub = {
   // white, white on azure-50.
   pill:
     "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-4 font-semibold text-azure-900 no-underline transition-colors hover:bg-azure-100 active:bg-azure-100 sm:px-5",
+  // The main action, when it stands beside pills.
+  pillPrimary:
+    "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-azure-700 px-5 font-semibold text-white no-underline transition-colors hover:bg-azure-900 active:bg-azure-900",
   badge: "inline-block rounded border px-2 py-0.5 text-sm font-semibold",
 } as const;
 

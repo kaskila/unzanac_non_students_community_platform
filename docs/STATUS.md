@@ -65,8 +65,8 @@
 ### Home page redesign
 - Announcements and "This week" appear only when there is something to show. Announcements: two at most (pinned first), with "View more announcements" when there are more.
 - "This week" leaves out the date already shown in the next service card. The card and the list share a calendar block (`src/components/public/date-block.tsx`); the card has Directions and Add to calendar buttons.
-- Committees: the first two on phones, three on a computer (order set in Admin → Committees), with "View more committees". With no photo they show a small icon beside the name.
-- Sections use the full page width on a computer, with "View more" beside the heading (below the cards on phones). "Watch and listen" is a dark band; "New here?" closes the page, with Plan your visit and Directions.
+- Committees: the first two on phones, three on a computer (order set in Admin → Committees), with "View more committees". With no photo they show a small icon beside the name on phones, and a light panel with the icon on wider screens so the row matches.
+- Sections use the full page width on a computer, with "View more" beside the heading (below the cards on phones). "Watch and listen" is a dark band: the video with its title, and one "More videos" button. Buttons are soft pills (`pub.pill`, `pub.pillPrimary`), not outlined. On phones the photo slider has tappable dots instead of arrows. "New here?" closes the page, with Plan your visit and Directions.
 
 ### About page
 - `/about`: photo slider, intro, "Our story" (timeline), "How we run", ministers (the first one large, with an optional greeting), youth leadership, and the closing visit panel. Parts without content are left out.

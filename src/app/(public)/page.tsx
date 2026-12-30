@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
+import { CalendarIcon, PinIcon } from "@/components/public/activity";
 import { AnnouncementCard } from "@/components/public/announcement-card";
 import { CommitteeCard } from "@/components/public/committee-card";
 import { DateBlock } from "@/components/public/date-block";
@@ -34,8 +35,7 @@ const NEWEST_RESOURCES = 3;
 // As many equal columns as fit; one card alone fills the row.
 const cards = "grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(20rem,100%),1fr))]";
 // A button on the dark band.
-const onDark =
-  "inline-flex min-h-11 items-center justify-center rounded-lg bg-white px-5 font-semibold text-azure-900 no-underline hover:bg-azure-100 focus-visible:outline-white";
+const onDark = `${pub.pill} bg-white focus-visible:outline-white`;
 
 // Home page (docs/PLAN.md §3, "Home page sections"). All data comes from cached reads, so the
 // page is prerendered and refreshed when admins publish (src/server/public.ts).
@@ -93,10 +93,12 @@ export default async function HomePage() {
               </div>
             </div>
             <p className="mt-4 flex flex-wrap gap-3 sm:mt-0 sm:shrink-0">
-              <NavLink href="/church-finder" className={pub.primary}>
+              <NavLink href="/church-finder" className={pub.pillPrimary}>
+                <PinIcon />
                 {t("directions")}
               </NavLink>
-              <a href={`/events/${nextService.event.slug}/ics`} className={pub.secondary}>
+              <a href={`/events/${nextService.event.slug}/ics`} className={`${pub.pill} bg-azure-50`}>
+                <CalendarIcon />
                 {t("addToCalendar")}
               </a>
             </p>
@@ -185,38 +187,26 @@ export default async function HomePage() {
 
       {(video || site.social.youtube) && (
         <section aria-labelledby="watch-title" className={`${pub.wide} pt-12`}>
-          <div className={`rounded-xl bg-azure-900 p-5 text-white sm:p-8 ${video ? "grid gap-6 md:grid-cols-2 md:items-center" : "sm:flex sm:items-center sm:justify-between sm:gap-8"}`}>
-            <div className="flex items-start gap-4">
-              <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-white text-azure-900">
-                <svg aria-hidden="true" viewBox="0 0 24 24" className="size-8 fill-current">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              </span>
-              <div className="min-w-0">
-                <h2 id="watch-title" className="text-3xl font-medium leading-tight tracking-tight">
-                  {t("watchTitle")}
-                </h2>
-                <p className="mt-1">{t("watchBody")}</p>
-                {video && (
-                  <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-                    <NavLink href="/watch" className={onDark}>
-                      {t("moreVideos")}
-                    </NavLink>
-                    {site.social.youtube && (
-                      <a href={site.social.youtube} rel="noopener" className="inline-flex min-h-11 items-center text-white focus-visible:outline-white">
-                        {t("watchLink")}
-                      </a>
-                    )}
-                  </p>
-                )}
-              </div>
+          <div
+            className={`rounded-xl bg-azure-900 p-5 text-white sm:p-8 ${video ? "grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-x-8" : "sm:flex sm:items-center sm:justify-between sm:gap-8"}`}
+          >
+            <div className={video ? "md:col-start-2 md:self-end" : ""}>
+              <h2 id="watch-title" className="text-3xl font-medium leading-tight tracking-tight">
+                {t("watchTitle")}
+              </h2>
+              <p className="mt-1">{t("watchBody")}</p>
             </div>
             {video ? (
-              // YouTube's link and focus ring sit on the dark band; Facebook videos bring their own light card.
-              <div className={`min-w-0 space-y-3 ${video.source === "YOUTUBE" ? "[&_:focus-visible]:outline-white [&_a]:text-white" : ""}`}>
-                <p className="font-semibold">{video.title}</p>
-                <VideoPlayer video={video} />
-              </div>
+              <>
+                {/* The heading comes first on phones; on wider screens the video fills the left side. */}
+                <div className={`min-w-0 md:col-start-1 md:row-span-2 md:row-start-1 ${video.source === "YOUTUBE" ? "[&_:focus-visible]:outline-white" : ""}`}>
+                  <VideoPlayer video={video} appLink={false} />
+                  <p className="mt-3 break-words text-[17px] leading-snug sm:text-lg sm:leading-snug">{video.title}</p>
+                </div>
+                <NavLink href="/watch" className={`justify-self-start md:col-start-2 md:self-start ${onDark}`}>
+                  {t("moreVideos")}
+                </NavLink>
+              </>
             ) : (
               <a href={site.social.youtube} rel="noopener" className={`mt-5 sm:mt-0 sm:shrink-0 ${onDark}`}>
                 {t("watchLink")}
@@ -281,7 +271,7 @@ function HomeSection({
       </div>
       <div className="min-w-0 sm:col-span-2">{children}</div>
       {more && (
-        <NavLink href={more.href} className={`justify-self-start sm:col-start-2 sm:row-start-1 sm:self-end ${pub.secondary}`}>
+        <NavLink href={more.href} className={`justify-self-start sm:col-start-2 sm:row-start-1 sm:self-end ${pub.pill} bg-azure-50`}>
           {more.label}
         </NavLink>
       )}

@@ -5,6 +5,7 @@ import type { CarouselSlide } from "@/lib/hero";
 
 const INTERVAL_MS = 6000;
 const SIZES = "(min-width: 1152px) 1152px, 100vw";
+const MAX_DOTS = 8; // more would not fit beside the pause button on a 320px phone
 const PRELOAD_MS = 1500; // fetch the next photo this long before it slides in
 
 const REDUCE_MOTION = "(prefers-reduced-motion: reduce)";
@@ -28,6 +29,7 @@ type Labels = { region: string; previous: string; next: string; slide: string; p
  * (CSS scroll snap), the arrows and autoplay need it.
  * - Data: only the first photo loads with the page; each next photo is fetched shortly before it
  *   is shown (or when the visitor swipes), so leaving early never downloads the rest.
+ * - Phones show tappable dots instead of arrows, which would cover people's faces on a small photo.
  * - Accessibility (WCAG 2.2.2): a pause button; autoplay also pauses while the pointer or keyboard
  *   focus is on the slider, and never starts for "reduce motion" or data-saver users.
  */
@@ -41,6 +43,8 @@ export function HeroCarousel({ slides, labels }: { slides: CarouselSlide[]; labe
   const playing = choice ?? allowed;
   const [hovered, setHovered] = useState(false);
   const count = slides.length;
+  const dots = count <= MAX_DOTS;
+  const slideLabel = (i: number) => labels.slide.replace("{n}", String(i + 1)).replace("{count}", String(count));
 
   const load = (...indices: number[]) =>
     setLoaded((prev) => (indices.every((i) => prev.has(i)) ? prev : new Set([...prev, ...indices])));
@@ -82,13 +86,17 @@ export function HeroCarousel({ slides, labels }: { slides: CarouselSlide[]; labe
     >
       <div
         ref={scroller}
+        // Reachable by keyboard, so the arrow keys can scroll the photos.
+        tabIndex={count > 1 ? 0 : undefined}
+        role="group"
+        aria-label={labels.region}
         onScroll={(e) => {
           const el = e.currentTarget;
           const current = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
           load(current);
           if (current !== index) setIndex(current);
         }}
-        className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:-outline-offset-4"
         aria-live={playing ? "off" : "polite"}
       >
         {slides.map((slide, i) => (
@@ -96,7 +104,7 @@ export function HeroCarousel({ slides, labels }: { slides: CarouselSlide[]; labe
             key={slide.id}
             role="group"
             aria-roledescription="slide"
-            aria-label={labels.slide.replace("{n}", String(i + 1)).replace("{count}", String(count))}
+            aria-label={slideLabel(i)}
             className="aspect-[16/7] w-full shrink-0 snap-start bg-azure-100"
           >
             {loaded.has(i) && (
@@ -124,7 +132,7 @@ export function HeroCarousel({ slides, labels }: { slides: CarouselSlide[]; labe
             type="button"
             onClick={() => show(index - 1)}
             aria-label={labels.previous}
-            className="absolute left-2 top-1/2 flex size-12 -translate-y-1/2 items-center justify-center rounded-full bg-ink/40 text-white hover:bg-ink/60"
+            className={`${dots ? "max-sm:hidden" : ""} absolute left-2 top-1/2 flex size-12 -translate-y-1/2 items-center justify-center rounded-full bg-ink/40 text-white hover:bg-ink/60`}
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-8 fill-none stroke-current stroke-2">
               <path d="m15 4-8 8 8 8" />
@@ -134,12 +142,29 @@ export function HeroCarousel({ slides, labels }: { slides: CarouselSlide[]; labe
             type="button"
             onClick={() => show(index + 1)}
             aria-label={labels.next}
-            className="absolute right-2 top-1/2 flex size-12 -translate-y-1/2 items-center justify-center rounded-full bg-ink/40 text-white hover:bg-ink/60"
+            className={`${dots ? "max-sm:hidden" : ""} absolute right-2 top-1/2 flex size-12 -translate-y-1/2 items-center justify-center rounded-full bg-ink/40 text-white hover:bg-ink/60`}
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-8 fill-none stroke-current stroke-2">
               <path d="m9 4 8 8-8 8" />
             </svg>
           </button>
+          {dots && (
+            // Sizes in px: large text settings must not push the row off a small screen.
+            <div className="absolute bottom-[12px] left-1/2 flex -translate-x-1/2 rounded-full bg-ink/50 px-[4px] sm:hidden">
+              {slides.map((slide, i) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  onClick={() => show(i)}
+                  aria-label={slideLabel(i)}
+                  aria-current={i === index}
+                  className="flex size-[24px] items-center justify-center focus-visible:outline-white"
+                >
+                  <span className={`size-[8px] rounded-full ${i === index ? "bg-white" : "border border-white"}`} />
+                </button>
+              ))}
+            </div>
+          )}
           <button
             type="button"
             onClick={() => setChoice(!playing)}

@@ -16,7 +16,8 @@ type CommitteeCardProps = {
 
 /**
  * A committee's photo (or icon), name and short description; tapping anywhere opens its page.
- * `compact` (home page) shows a small icon beside the name instead of a tall panel when there is no photo.
+ * `compact` (home page) shows a small icon beside the name on phones when
+ * there is no photo; wider screens keep the tall panel, so cards in one row match.
  */
 export async function CommitteeCard({ committee: c, sizes, heading: Heading = "h2", compact = false, className = "" }: CommitteeCardProps) {
   const t = await getTranslations("Committees");
@@ -25,10 +26,10 @@ export async function CommitteeCard({ committee: c, sizes, heading: Heading = "h
     <li
       className={`relative flex flex-col overflow-hidden rounded-xl border border-line bg-white shadow-sm focus-within:border-azure-700 hover:border-azure-300 active:bg-azure-50 ${className}`}
     >
-      {!smallIcon && <CommitteePhoto committee={c} sizes={sizes} />}
+      <CommitteePhoto committee={c} sizes={sizes} className={smallIcon ? "max-sm:hidden" : ""} />
       <div className="flex flex-1 items-center gap-3 p-4">
         {smallIcon && (
-          <span className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-azure-100 text-azure-700">
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-azure-100 text-azure-700 sm:hidden">
             <CommitteeIcon slug={c.slug} className="size-8 stroke-[1.5]" />
           </span>
         )}

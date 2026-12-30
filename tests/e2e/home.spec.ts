@@ -14,9 +14,11 @@ test("home page shows the welcome, two committees and YouTube link", async ({ pa
   const committees = page.getByRole("region", { name: "Committees" });
   await expect(committees.getByRole("listitem")).toHaveCount(2);
   await expect(committees.getByRole("link", { name: "View more committees" })).toHaveAttribute("href", "/committees");
-  await expect(page.getByRole("link", { name: "Watch on YouTube" })).toHaveAttribute(
+  // The channel, or the Media page while another spec features a video.
+  const watch = page.getByRole("region", { name: "Watch and listen" });
+  await expect(watch.getByRole("link", { name: /^(Watch on YouTube|More videos)$/ })).toHaveAttribute(
     "href",
-    "https://www.youtube.com/@UNZANACMUSICDEPT",
+    /^(https:\/\/www\.youtube\.com\/@UNZANACMUSICDEPT|\/watch)$/,
   );
 });
 
@@ -121,6 +123,10 @@ test("home photos change every few seconds, load one ahead, and can be paused", 
   await page.clock.runFor(1_500);
   // Built-in photos, or admins' uploads from another spec running in parallel: "Photo 2 of N".
   await expect(slider.getByRole("group", { name: /^Photo 2 of \d+$/ })).toBeInViewport({ ratio: 0.9 });
+
+  // On phones the dots say which photo is shown, and the arrows stay out of the way.
+  await expect(slider.getByRole("button", { name: /^Photo 2 of \d+$/ })).toHaveAttribute("aria-current", "true");
+  await expect(slider.getByRole("button", { name: "Next photo" })).toBeHidden();
 
   // Pausing stops the slideshow (WCAG 2.2.2) and no further photos are downloaded.
   await slider.getByRole("button", { name: "Pause the slideshow" }).click();
