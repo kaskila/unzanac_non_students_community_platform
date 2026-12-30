@@ -3,15 +3,23 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { CopyButton } from "@/components/admin/action-form";
 import { StatusBadge } from "@/components/admin/fields";
+import { PhotoSection } from "@/components/admin/photo-section";
 import { ui } from "@/components/admin/ui";
 import { formatBytes, kindLabel } from "@/lib/file-rules";
+import { materialPhoto } from "@/lib/material-photo";
 import { shareText } from "@/lib/share-text";
 import { siteUrl } from "@/lib/site";
 import { can } from "@/server/policy";
 import { listCommitteesForAdmin } from "@/server/services/committees";
 import { getMaterialForAdmin, PURGE_AFTER_DAYS } from "@/server/services/materials";
 import { requirePermission } from "@/server/session";
-import { deleteMaterialAction, restoreMaterialAction } from "../actions";
+import {
+  deleteMaterialAction,
+  deleteMaterialPhotoAction,
+  finishMaterialPhotoAction,
+  restoreMaterialAction,
+  startMaterialPhotoAction,
+} from "../actions";
 import { MaterialForm } from "../material-form";
 import { UploadWidget } from "../upload-widget";
 
@@ -100,6 +108,14 @@ export default async function EditResourcePage({ params }: PageProps<"/admin/res
           </details>
         )}
       </section>
+
+      <PhotoSection
+        texts="Admin.resources.photo"
+        photo={materialPhoto(material)}
+        deleteAction={material.photoVersion ? deleteMaterialPhotoAction.bind(null, material.id) : undefined}
+        startAction={startMaterialPhotoAction.bind(null, material.id)}
+        finishAction={finishMaterialPhotoAction}
+      />
 
       {live && (
         <section aria-labelledby="share-title" className={`${ui.card} space-y-3`}>

@@ -8,7 +8,12 @@ import { ui } from "@/components/admin/ui";
 export type PhotoUploadStart = { uploadId: string; url: string; headers: Record<string, string> } | { error: string };
 
 type Props = {
-  texts: "Admin.homePhotos.upload" | "Admin.announcements.photo.upload" | "Admin.committees.photo.upload" | "Admin.leadership.photo.upload";
+  texts:
+    | "Admin.homePhotos.upload"
+    | "Admin.announcements.photo.upload"
+    | "Admin.committees.photo.upload"
+    | "Admin.leadership.photo.upload"
+    | "Admin.resources.photo.upload";
   /** Off for portraits: the person's name is the description. */
   withDescription?: boolean;
   startAction: (alt: string, fileName: string, size: number) => Promise<PhotoUploadStart>;

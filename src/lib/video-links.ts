@@ -52,6 +52,12 @@ export function youTubeThumbnail(videoId: string): string {
   return `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`;
 }
 
+/** The 1280×720 picture (~65 KB) for wide screens, or null when the thumbnail isn't YouTube's. Not every video has one. */
+export function largeThumbnail(thumbnailUrl: string | null): string | null {
+  const match = /^(https:\/\/i\.ytimg\.com\/vi\/[A-Za-z0-9_-]+\/)[a-z]+\.jpg$/.exec(thumbnailUrl ?? "");
+  return match ? `${match[1]}maxresdefault.jpg` : null;
+}
+
 /** Privacy-enhanced player URL, used only after the visitor taps play. */
 export function youTubeEmbedUrl(kind: ParsedVideo["kind"] | "PLAYLIST", externalId: string): string {
   return kind === "PLAYLIST"

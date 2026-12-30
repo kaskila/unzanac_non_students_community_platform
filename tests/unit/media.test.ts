@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkFile, formatBytes, sanitizeFileName, MAX_UPLOAD_BYTES } from "@/lib/file-rules";
-import { parseChannelFeed, parseVideoUrl, youTubeAppUrl, youTubeEmbedUrl, youTubeThumbnail } from "@/lib/video-links";
+import { largeThumbnail, parseChannelFeed, parseVideoUrl, youTubeAppUrl, youTubeEmbedUrl, youTubeThumbnail } from "@/lib/video-links";
 
 const ID = "dQw4w9WgXcQ";
 
@@ -48,6 +48,9 @@ describe("parseVideoUrl", () => {
 
   it("builds thumbnail, player and app links", () => {
     expect(youTubeThumbnail(ID)).toBe(`https://i.ytimg.com/vi/${ID}/mqdefault.jpg`);
+    expect(largeThumbnail(youTubeThumbnail(ID))).toBe(`https://i.ytimg.com/vi/${ID}/maxresdefault.jpg`);
+    expect(largeThumbnail(null)).toBeNull();
+    expect(largeThumbnail("https://example.org/vi/x/mqdefault.jpg")).toBeNull();
     expect(youTubeEmbedUrl("VIDEO", ID)).toBe(`https://www.youtube-nocookie.com/embed/${ID}?autoplay=1&rel=0`);
     expect(youTubeEmbedUrl("PLAYLIST", "PL1")).toContain("videoseries?list=PL1");
     expect(youTubeAppUrl("VIDEO", ID)).toBe(`https://youtu.be/${ID}`);

@@ -271,11 +271,15 @@ function availableMaterialWhere(now: Date) {
 }
 
 const materialSelect = {
+  id: true,
   slug: true,
   title: true,
   description: true,
   category: true,
   visibility: true,
+  photoVersion: true,
+  photoAspect: true,
+  photoAlt: true,
   updatedAt: true,
   committee: { select: { slug: true, name: true, isPublic: true } },
   currentFile: { select: { mimeType: true, sizeBytes: true, uploadedAt: true } },

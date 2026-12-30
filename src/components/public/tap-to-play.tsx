@@ -11,16 +11,20 @@ import { useEffect, useRef, useState } from "react";
 export function TapToPlay({
   embedUrl,
   thumbnailUrl,
+  largeThumbnailUrl = null,
   title,
   playLabel,
 }: {
   embedUrl: string;
   thumbnailUrl: string | null;
+  /** A sharper picture that only wide screens download. */
+  largeThumbnailUrl?: string | null;
   title: string;
   playLabel: string;
 }) {
   const [playing, setPlaying] = useState(false);
   const [near, setNear] = useState(false);
+  const [largeMissing, setLargeMissing] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -63,11 +67,25 @@ export function TapToPlay({
       className="group relative block aspect-video w-full overflow-hidden rounded-lg bg-azure-900"
     >
       {thumbnailUrl && near && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={thumbnailUrl} alt="" width={320} height={180} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        <picture>
+          {largeThumbnailUrl && !largeMissing && <source media="(min-width: 1024px)" srcSet={largeThumbnailUrl} />}
+          <img
+            src={thumbnailUrl}
+            alt=""
+            width={320}
+            height={180}
+            loading="lazy"
+            decoding="async"
+            // When a video has no large picture, YouTube answers with a 120px grey placeholder instead.
+            onLoad={(e) => e.currentTarget.naturalWidth <= 120 && setLargeMissing(true)}
+            onError={() => setLargeMissing(true)}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        </picture>
       )}
       <span className="absolute inset-0 flex items-center justify-center">
-        <span className="flex min-h-14 items-center gap-2 rounded-full bg-azure-900 px-5 font-semibold text-white shadow group-hover:bg-azure-700">
+        {/* White on azure-500 is 3.27:1, so the word is 19px bold (WCAG large text), like the menu. */}
+        <span className="flex min-h-14 items-center gap-2 rounded-full bg-azure-500 px-5 text-[19px] font-bold text-white shadow transition-colors group-hover:bg-azure-700">
           <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 fill-current">
             <path d="M8 5v14l11-7z" />
           </svg>

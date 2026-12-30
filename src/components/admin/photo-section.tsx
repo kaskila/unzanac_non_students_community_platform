@@ -5,7 +5,7 @@ import { ui } from "@/components/admin/ui";
 import type { BannerPhoto } from "@/lib/hero";
 
 type Props = Omit<ComponentProps<typeof PhotoUpload>, "texts"> & {
-  texts: "Admin.announcements.photo" | "Admin.committees.photo";
+  texts: "Admin.announcements.photo" | "Admin.committees.photo" | "Admin.resources.photo";
   photo: BannerPhoto | null;
   /** Set when there is an uploaded photo to delete (not for built-in ones). */
   deleteAction?: () => Promise<void>;

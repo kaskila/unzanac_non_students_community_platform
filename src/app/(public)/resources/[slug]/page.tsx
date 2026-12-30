@@ -3,8 +3,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { NavLink } from "@/components/public/nav-link";
+import { NearPicture } from "@/components/public/near-picture";
 import { PageHeader, pub, ShareOnWhatsApp } from "@/components/public/ui";
 import { formatBytes, kindLabel } from "@/lib/file-rules";
+import { materialPhoto } from "@/lib/material-photo";
 import { shareText } from "@/lib/share-text";
 import { siteUrl } from "@/lib/site";
 import { getPublicMaterial } from "@/server/public";
@@ -41,9 +43,14 @@ async function Resource({ params }: Pick<Props, "params">) {
   const file = material.currentFile;
   const size = `${kindLabel(file.mimeType)} · ${formatBytes(file.sizeBytes)}`;
 
+  const photo = materialPhoto(material);
+
   return (
     <article className="space-y-4">
       <PageHeader title={material.title} back={{ href: "/resources", label: t("back") }} intro={tc(`materialCategories.${material.category}`)} />
+      {photo && (
+        <NearPicture {...photo} sizes="240px" className="w-60 max-w-full overflow-hidden rounded-lg border border-line bg-azure-100" />
+      )}
       {material.description && <p className="whitespace-pre-line">{material.description}</p>}
       <dl className="grid grid-cols-2 gap-3 sm:max-w-sm">
         <div>

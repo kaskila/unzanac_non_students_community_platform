@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import sharp from "sharp";
 import { E2E_BASE_URL } from "./env";
 import { acceptInvite, alertMessage, enrolTwoFactor, gotoFresh, inviteAdmin, signIn } from "./helpers";
 
@@ -65,11 +66,25 @@ test("journey 7: an editor adds a YouTube video; the Watch page loads no YouTube
   });
 
   await page.goto("/watch");
-  await expect(page.getByRole("heading", { level: 2, name: "Choir & music" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Media" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Choir: Abide with me" })).toContainText("Featured video");
+  const list = page.getByRole("region", { name: "Videos", exact: true });
+  await expect(list.getByRole("link", { name: "Choir: Abide with me" })).toBeVisible();
   await expectNoAxeViolations(page);
-  await page.getByRole("link", { name: "Choir: Abide with me" }).click();
+
+  // Titles only: the list has no pictures. An empty category says so and offers the way back.
+  await list.getByRole("link", { name: "Show titles only" }).click();
+  await expect(list.getByRole("link", { name: "Show pictures" })).toBeVisible();
+  await expect(list.locator("img")).toHaveCount(0);
+  await page.goto("/watch?category=TEACHING");
+  await expect(list).toContainText("No videos in this category yet.");
+  await expectNoAxeViolations(page);
+  await list.getByRole("link", { name: "All", exact: true }).click();
+  await list.getByRole("link", { name: "Choir: Abide with me" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Choir: Abide with me" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Watch in the YouTube app" })).toHaveAttribute("href", `https://youtu.be/${VIDEO_ID}`);
+  await expect(page).toHaveTitle(/Choir: Abide with me/); // arrives just after the content
+  await expect(page.getByRole("link", { name: "Open in YouTube" })).toHaveAttribute("href", `https://youtu.be/${VIDEO_ID}`);
+  await expect(page.getByRole("link", { name: "Share on WhatsApp: Choir: Abide with me" })).toHaveAttribute("href", /^https:\/\/wa\.me\//);
   await expectNoAxeViolations(page);
 
   // Only the ~15 KB thumbnail may have been requested so far: no player, no YouTube scripts.
@@ -115,6 +130,13 @@ test("journey 8: an editor uploads a PDF; visitors see type and size and downloa
   await expect(page.getByText("PDF · 1 KB ·")).toBeVisible();
   await expectNoAxeViolations(page);
 
+  // The Media page lists it too.
+  await gotoFresh(page, "/watch", () =>
+    expect(page.getByRole("region", { name: "Books & downloads" })).toContainText("Hymn sheet October", { timeout: 1000 }),
+  );
+  await expectNoAxeViolations(page);
+  await page.goto("/resources");
+
   await page.getByRole("link", { name: "Hymn sheet October" }).click();
   const download = page.getByRole("link", { name: "Download (PDF · 1 KB)" });
   await expect(download).toBeVisible();
@@ -127,6 +149,47 @@ test("journey 8: an editor uploads a PDF; visitors see type and size and downloa
 
   await admin.reload();
   await expect(admin.getByTestId("download-count")).toHaveText("1 download");
+});
+
+test("a resource's optional picture: added in admin, shown on its card and page, then deleted", async ({ page }) => {
+  await createResource("Book with a cover");
+  await expect(admin.getByText("No picture. The site shows an icon")).toBeVisible();
+  await upload("book.pdf", "application/pdf", PDF);
+  await expect(admin.getByRole("status").filter({ hasText: "Uploaded." })).toBeVisible();
+
+  const file = await sharp({ create: { width: 300, height: 450, channels: 3, background: "#2f6fa8" } }).png().toBuffer();
+  await admin.getByLabel("New picture", { exact: true }).setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: file });
+  await admin.getByRole("button", { name: "Save picture" }).click();
+  await expect(alertMessage(admin)).toContainText("Describe the photo first");
+  await admin.getByLabel("What the picture shows", { exact: true }).fill("Cover of the book");
+  await admin.getByRole("button", { name: "Save picture" }).click();
+  await expect(admin.getByRole("status").filter({ hasText: "Picture saved." })).toBeVisible();
+  await expectNoAxeViolations(admin);
+  await admin.getByRole("button", { name: "Publish" }).click();
+  await expect(admin.getByRole("link", { name: "View on the site" })).toBeVisible();
+
+  const picture = page.locator('img[alt="Cover of the book"]');
+  for (const path of ["/", "/watch", "/resources"]) {
+    await gotoFresh(page, path, () => expect(page.getByRole("img", { name: "Cover of the book" })).toBeAttached({ timeout: 1000 }));
+    await page.getByRole("link", { name: "Book with a cover" }).scrollIntoViewIfNeeded();
+    await expect(picture).toBeVisible();
+  }
+  await expectNoAxeViolations(page);
+  await page.getByRole("link", { name: "Book with a cover" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Book with a cover" })).toBeVisible();
+  await expect(page).toHaveTitle(/Book with a cover/); // arrives just after the content
+  // Shown whole: the same upright shape as the upload.
+  const cover = page.getByRole("article").locator('img[alt="Cover of the book"]'); // Next.js keeps the list page, hidden
+  await expect(cover).toBeVisible();
+  await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalHeight / (img.naturalWidth || 1))).toBeCloseTo(1.5, 1);
+  await expectNoAxeViolations(page);
+
+  await admin.getByRole("button", { name: "Delete picture" }).click();
+  await expect(admin.getByText("No picture. The site shows an icon")).toBeVisible();
+  await gotoFresh(page, "/resources", async () => {
+    await expect(page.getByRole("link", { name: "Book with a cover" })).toBeVisible({ timeout: 1000 });
+    await expect(page.getByRole("img", { name: "Cover of the book" })).toHaveCount(0, { timeout: 1000 });
+  });
 });
 
 test("an unlisted resource is missing from lists but opens by its link", async ({ page }) => {

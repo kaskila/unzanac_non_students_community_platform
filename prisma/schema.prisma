@@ -329,6 +329,9 @@ model Material {
   committeeId   String?
   committee     Committee?         @relation(fields: [committeeId], references: [id], onDelete: SetNull)
   visibility    MaterialVisibility @default(PUBLIC)
+  photoVersion  String? // optional picture, such as a book cover; never cropped
+  photoAspect   Float? // height / width
+  photoAlt      String?
   status        ContentStatus      @default(DRAFT)
   currentFileId String?            @unique
   currentFile   MaterialFile?      @relation("CurrentFile", fields: [currentFileId], references: [id], onDelete: SetNull)
@@ -360,6 +363,7 @@ model MaterialFile {
 
 enum UploadKind {
   MATERIAL // a Resources file; targetId = Material.id
+  MATERIAL_PHOTO // a resource's picture; targetId = Material.id
   HERO // a home page photo; targetId = HeroSlide.id
   COMMITTEE // a committee's photo; targetId = Committee.id
   ANNOUNCEMENT // an announcement's photo; targetId = Announcement.id

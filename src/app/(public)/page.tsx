@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { AnnouncementCard } from "@/components/public/announcement-card";
 import { CommitteeCard } from "@/components/public/committee-card";
 import { DateBlock } from "@/components/public/date-block";
+import { MaterialCard } from "@/components/public/material-card";
 import { NavLink } from "@/components/public/nav-link";
 import { PhotoSlider } from "@/components/public/photo-slider";
 import { ScheduleList } from "@/components/public/schedule";
@@ -10,7 +11,6 @@ import { VideoPlayer } from "@/components/public/video";
 import { VisitPanel } from "@/components/public/visit-panel";
 import { WelcomeSection } from "@/components/public/welcome";
 import { ContactList, OccurrenceBadges, pub, When } from "@/components/public/ui";
-import { formatBytes, kindLabel } from "@/lib/file-rules";
 import { defaultHeroSlides } from "@/lib/hero";
 import {
   getLiveAnnouncements,
@@ -228,18 +228,9 @@ export default async function HomePage() {
 
       {materials.length > 0 && (
         <HomeSection id="resources-title" title={t("resourcesTitle")} more={{ href: "/resources", label: t("allResources") }}>
-          <ul className={cards}>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {materials.slice(0, NEWEST_RESOURCES).map((m) => (
-              <li key={m.slug} className={`${pub.linkCard} shadow-sm hover:border-azure-300`}>
-                <NavLink href={`/resources/${m.slug}`} className={`${pub.cardLink} font-semibold`}>
-                  {m.title}
-                </NavLink>
-                {m.currentFile && (
-                  <p className="text-sm text-muted">
-                    {kindLabel(m.currentFile.mimeType)} · {formatBytes(m.currentFile.sizeBytes)}
-                  </p>
-                )}
-              </li>
+              <MaterialCard key={m.slug} material={m} />
             ))}
           </ul>
         </HomeSection>

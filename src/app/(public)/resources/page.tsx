@@ -1,9 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { getFormatter, getTranslations } from "next-intl/server";
-import { NavLink } from "@/components/public/nav-link";
+import { getTranslations } from "next-intl/server";
+import { MaterialCard } from "@/components/public/material-card";
 import { PageHeader, pub } from "@/components/public/ui";
-import { formatBytes, kindLabel } from "@/lib/file-rules";
 import { getPublicMaterials } from "@/server/public";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -56,10 +55,9 @@ function SearchInput({ value }: { value: string }) {
 async function MaterialList({ searchParams }: Pick<Props, "searchParams">) {
   const params = await searchParams;
   const query = typeof params.q === "string" ? params.q.trim().toLowerCase() : "";
-  const [t, tc, format, all] = await Promise.all([
+  const [t, tc, all] = await Promise.all([
     getTranslations("Resources"),
     getTranslations("Content"),
-    getFormatter(),
     getPublicMaterials(),
   ]);
   const materials = query
@@ -80,17 +78,7 @@ async function MaterialList({ searchParams }: Pick<Props, "searchParams">) {
           </h2>
           <ul className="space-y-3">
             {list.map((m) => (
-              <li key={m.slug} className={pub.linkCard}>
-                <NavLink href={`/resources/${m.slug}`} className={`${pub.cardLink} font-semibold`}>
-                  {m.title}
-                </NavLink>
-                {m.currentFile && (
-                  <p className="text-sm text-muted">
-                    {kindLabel(m.currentFile.mimeType)} · {formatBytes(m.currentFile.sizeBytes)} ·{" "}
-                    {t("updated", { date: format.dateTime(m.currentFile.uploadedAt, { dateStyle: "medium" }) })}
-                  </p>
-                )}
-              </li>
+              <MaterialCard key={m.slug} material={m} />
             ))}
           </ul>
         </section>

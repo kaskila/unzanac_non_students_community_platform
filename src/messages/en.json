@@ -249,7 +249,9 @@
             "restore": "restored a resource",
             "delete": "deleted a resource",
             "upload": "uploaded a file to a resource",
-            "upload_rejected": "had an uploaded file refused"
+            "upload_rejected": "had an uploaded file refused",
+            "photo": "changed the picture of a resource",
+            "photo_delete": "removed the picture of a resource"
           },
           "committee": {
             "create": "added a committee",
@@ -766,6 +768,22 @@
         "progress": "Upload progress",
         "checking": "Checking the file…",
         "done": "Uploaded."
+      },
+      "photo": {
+        "title": "Picture (optional)",
+        "none": "No picture. The site shows an icon for the type of file.",
+        "delete": "Delete picture",
+        "upload": {
+          "alt": "What the picture shows",
+          "altHint": "For example \"Cover of the Catechism\". Read out to blind visitors.",
+          "file": "New picture",
+          "fileHint": "JPG, PNG or WebP up to 10 MB, such as a book cover. The whole picture is shown.",
+          "submit": "Save picture",
+          "uploading": "Uploading… {percent}%",
+          "progress": "Upload progress",
+          "checking": "Resizing the picture…",
+          "done": "Picture saved."
+        }
       }
     },
     "homePhotos": {
@@ -950,20 +968,36 @@
     "none": "The privacy notice will be published here before the membership form opens."
   },
   "Watch": {
-    "title": "Watch",
-    "intro": "Divine services, choir and music from the congregation. Videos only load when you tap play.",
+    "title": "Media",
+    "intro": "Watch our services, choir and concerts, and download books and materials.",
+    "jumpLabel": "On this page",
+    "featured": "Featured video",
+    "newest": "Newest video",
+    "videosTitle": "Videos",
+    "dataNote": "Videos only load when you tap play, so this page uses little data.",
+    "categoriesLabel": "Video categories",
+    "allCategories": "All",
     "loading": "Loading…",
-    "empty": "No videos yet.",
+    "empty": "No videos yet. Please check back soon.",
+    "emptyCategory": "No videos in this category yet.",
+    "showAll": "Show all {count} videos",
     "back": "All videos",
     "play": "Play",
     "openInApp": "Watch in the YouTube app",
+    "openInYouTube": "Open in YouTube",
+    "share": "Share",
+    "shareWhere": "on WhatsApp: {title}",
+    "moreTitle": "More videos",
+    "committee": "Committee:",
+    "seeAllVideos": "See all videos",
     "watchOnFacebook": "Watch on Facebook",
     "facebookNote": "This video is on Facebook.",
     "titlesOnly": "Show titles only (uses less data)",
     "showThumbnails": "Show pictures",
-    "channel": "Our YouTube channel",
-    "facebookPage": "Our Facebook page",
-    "resourcesLink": "Looking for hymn sheets, notices or practice audio? See Resources."
+    "downloadsTitle": "Books & downloads",
+    "downloadsIntro": "The file type and size are shown before you download.",
+    "downloadsEmpty": "No downloads yet. Please check back soon.",
+    "allDownloads": "All downloads"
   },
   "Resources": {
     "title": "Resources",

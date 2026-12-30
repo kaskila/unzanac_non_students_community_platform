@@ -1,7 +1,7 @@
 # Project status
 
-**Updated:** 29 Dec 2026
-**Current branch:** `announcement-full-photos` (from `about-page`)
+**Updated:** 30 Dec 2026
+**Current branch:** `media-page` (from `announcement-full-photos`)
 
 ## Done
 
@@ -74,6 +74,18 @@
 - Admin → About photos: the slider's own photos (`HeroSlide.place`); the built-in ones show until some are added. The story and "How we run" are under Site content.
 - Migration `20261229140000_about_page`.
 - Still needed: the congregation's history, "How we run" text, names and roles of ministers and youth leaders, portraits (with their consent; a parent's for anyone under 18).
+
+### Media page design (30 Dec 2026)
+- `/watch` (menu: Media): the featured video (or the newest) on a light band, all videos with category buttons, and "Books & downloads" (six newest resources, then "All downloads"). Social links are in the footer only.
+- Nine videos show at first, with "Show all". Category, titles-only mode and "Show all" are in the address (`src/lib/watch-view.ts`), so they work without JavaScript and can be shared.
+- Each video's page (`/watch/[slug]`): the player first, then a smaller title, soft pill buttons with the YouTube and WhatsApp marks (`social-icon.tsx`, shared with the footer), and up to four more videos (same category first), beside the player on computers and below it on phones.
+- Video and book titles on cards are azure-700, regular weight, 17px on phones and 18px on wider screens (azure-500 fails contrast below 24px). Cards show the category. The player's picture is sharper (1280px) on screens of 1024px and wider only.
+- Download cards (`material-card.tsx`) are shared with `/resources`.
+- **Resource pictures (optional):** Admin → Resources → (resource) → Picture, such as a book cover, with a required description. Shown whole on the cards (home, Media, Resources) and on the resource's page; without one, an icon for the file type. Three small sizes (240/480/720 px), loaded only when scrolled near. Migration `20261230110000_material_photos`.
+- The home page's Resources use the same cards, up to three in a row.
+- The video list must always read `searchParams`, even with no videos: otherwise a build on an empty database makes `/watch` fully static and the filters stop working.
+- **Agreed next:** (2) resources that link to an official site, with a "Bible, catechism & hymns" category; (3) concert pages with a poster, a short highlight and their videos, plus an admin screen. Short clips go on YouTube as Shorts, not on our storage.
+- Still needed: which concerts to start with (videos, posters), the hymn books and Bible languages members use, and permission from the district to share the hymn book.
 
 ### Admin layout
 - A side menu on computers (grouped, with icons; who is signed in and Sign out stay at the bottom) and a Menu button on phones, replacing the row of tabs that scrolled sideways (`admin-menu.tsx`). Pages sit on the light grey background; forms and lists are white cards (`ui.form`, `ui.card`).

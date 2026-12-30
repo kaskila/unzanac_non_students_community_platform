@@ -28,6 +28,10 @@ export const pub = {
     "inline-flex min-h-11 items-center justify-center rounded-lg bg-azure-700 px-5 font-semibold text-white no-underline hover:bg-azure-900",
   secondary:
     "inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-azure-700 bg-white px-4 font-semibold text-azure-700 no-underline hover:bg-azure-50",
+  // A quiet, borderless button with an icon, for actions beside a main one. Add a background: azure-50 on
+  // white, white on azure-50.
+  pill:
+    "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-4 font-semibold text-azure-900 no-underline transition-colors hover:bg-azure-100 active:bg-azure-100 sm:px-5",
   badge: "inline-block rounded border px-2 py-0.5 text-sm font-semibold",
 } as const;
 
