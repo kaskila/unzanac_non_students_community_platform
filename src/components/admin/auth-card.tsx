@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { NavLink } from "@/components/public/nav-link";
 import { getTranslations } from "next-intl/server";
 import { SIGN_IN_PHOTO, signInSrcSet } from "@/lib/hero";
 
@@ -63,9 +63,9 @@ export async function AuthCard({ title, step, children }: { title: ReactNode; st
           </div>
         </div>
         <p className="relative mt-3">
-          <Link href="/" className="inline-flex min-h-11 items-center font-semibold text-azure-900">
+          <NavLink href="/" className="inline-flex min-h-11 items-center font-semibold text-azure-900">
             ← {t("auth.backToSite")}
-          </Link>
+          </NavLink>
         </p>
       </main>
     </div>

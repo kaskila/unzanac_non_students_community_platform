@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/public/nav-link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { StatusBadge } from "@/components/admin/fields";
 import { ui } from "@/components/admin/ui";
@@ -26,9 +26,9 @@ export default async function AnnouncementsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className={ui.h1}>{t("title")}</h1>
-        <Link href="/admin/announcements/new" className={ui.primary}>
+        <NavLink href="/admin/announcements/new" className={ui.primary}>
           {t("new")}
-        </Link>
+        </NavLink>
       </div>
       {announcements.length === 0 ? (
         <p className={ui.muted}>{t("empty")}</p>
@@ -40,7 +40,7 @@ export default async function AnnouncementsPage() {
               <li key={a.id} className={`${ui.card} flex flex-wrap items-center justify-between gap-3`}>
                 <div className="min-w-0 space-y-1">
                   <p className="font-bold">
-                    <Link href={`/admin/announcements/${a.id}`}>{a.title}</Link>
+                    <NavLink href={`/admin/announcements/${a.id}`}>{a.title}</NavLink>
                   </p>
                   <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
                     <StatusBadge tone={TONE[state]}>{t(`states.${state}`)}</StatusBadge>

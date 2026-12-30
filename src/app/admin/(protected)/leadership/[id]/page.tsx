@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/public/nav-link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { PhotoUpload } from "@/components/admin/photo-upload";
@@ -17,7 +17,7 @@ export default async function EditLeaderPage({ params }: PageProps<"/admin/leade
   return (
     <div className="space-y-6">
       <p>
-        <Link href="/admin/leadership">{t("back")}</Link>
+        <NavLink href="/admin/leadership">{t("back")}</NavLink>
       </p>
       <h1 className={ui.h1}>{leader.name}</h1>
       <LeaderForm leader={leader} />

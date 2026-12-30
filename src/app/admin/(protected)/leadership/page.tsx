@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/public/nav-link";
 import { getTranslations } from "next-intl/server";
 import { StatusBadge } from "@/components/admin/fields";
 import { ui } from "@/components/admin/ui";
@@ -13,9 +13,9 @@ export default async function LeadershipPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className={ui.h1}>{t("title")}</h1>
-        <Link href="/admin/leadership/new" className={ui.primary}>
+        <NavLink href="/admin/leadership/new" className={ui.primary}>
           {t("new")}
-        </Link>
+        </NavLink>
       </div>
       <p className={ui.muted}>{t("intro")}</p>
       {LEADER_TEAMS.map((team) => {
@@ -33,7 +33,7 @@ export default async function LeadershipPage() {
                   <li key={l.id} className={`${ui.card} flex flex-wrap items-center justify-between gap-3`}>
                     <div>
                       <p className="font-bold">
-                        <Link href={`/admin/leadership/${l.id}`}>{l.name}</Link>
+                        <NavLink href={`/admin/leadership/${l.id}`}>{l.name}</NavLink>
                       </p>
                       <p className="text-sm text-muted">{l.role}</p>
                     </div>

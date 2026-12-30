@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { NavLink } from "@/components/public/nav-link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ui } from "@/components/admin/ui";
 import { AnnouncementIcon } from "@/components/public/announcement-card";
@@ -38,18 +38,18 @@ export default async function DashboardPage() {
           </h1>
           {content && (
             <p className="mt-5 flex flex-wrap gap-3">
-              <Link
+              <NavLink
                 href="/admin/announcements/new"
                 className="inline-flex min-h-11 items-center justify-center rounded-lg bg-white px-5 font-semibold text-azure-900 no-underline hover:bg-azure-100 focus-visible:outline-white"
               >
                 {t("newAnnouncement")}
-              </Link>
-              <Link
+              </NavLink>
+              <NavLink
                 href="/admin/events/new"
                 className="inline-flex min-h-11 items-center justify-center rounded-lg bg-azure-900 px-5 font-semibold text-white no-underline hover:bg-azure-700 focus-visible:outline-white"
               >
                 {t("newEvent")}
-              </Link>
+              </NavLink>
             </p>
           )}
         </div>
@@ -59,9 +59,9 @@ export default async function DashboardPage() {
             <div className="min-w-0">
               <p className="text-sm font-semibold text-azure-700">{t("nextService")}</p>
               <p className="font-bold">
-                <Link href={`/admin/events/${next.event.id}`} className="text-azure-900 no-underline hover:underline">
+                <NavLink href={`/admin/events/${next.event.id}`} className="text-azure-900 no-underline hover:underline">
                   {next.event.title}
-                </Link>
+                </NavLink>
               </p>
               <p className="text-sm">
                 <When start={next.occurrence.start} end={next.occurrence.end} />
@@ -124,7 +124,7 @@ export default async function DashboardPage() {
                         )}
                         <div className="min-w-0">
                           <p className="font-bold wrap-anywhere">
-                            <Link href={`/admin/announcements/${a.id}`}>{a.title}</Link>
+                            <NavLink href={`/admin/announcements/${a.id}`}>{a.title}</NavLink>
                           </p>
                           <p className="text-sm text-muted">
                             {a.expiresAt
@@ -153,7 +153,7 @@ export default async function DashboardPage() {
                       <DateBlock date={occurrence.start} />
                       <div className="min-w-0">
                         <p className="font-bold wrap-anywhere">
-                          <Link href={`/admin/events/${event.id}`}>{event.title}</Link>
+                          <NavLink href={`/admin/events/${event.id}`}>{event.title}</NavLink>
                         </p>
                         <p className="text-sm text-muted">
                           <When start={occurrence.start} end={occurrence.end} />
@@ -209,9 +209,9 @@ function Panel({ id, title, more, children }: { id: string; title: string; more?
       {children}
       {more && (
         <p className="mt-4 border-t border-line pt-1">
-          <Link href={more.href} className="inline-flex min-h-11 items-center font-semibold">
+          <NavLink href={more.href} className="inline-flex min-h-11 items-center font-semibold">
             {more.label}
-          </Link>
+          </NavLink>
         </p>
       )}
     </section>
@@ -222,7 +222,7 @@ function Panel({ id, title, more, children }: { id: string; title: string; more?
 function Stat({ href, value, label }: { href: string; value: number; label: string }) {
   return (
     <li className="min-w-0">
-      <Link
+      <NavLink
         href={href}
         className="flex h-full flex-col gap-3 rounded-xl border border-line bg-white p-4 text-ink no-underline shadow-sm hover:border-azure-300 sm:flex-row sm:items-center sm:gap-4"
       >
@@ -239,7 +239,7 @@ function Stat({ href, value, label }: { href: string; value: number; label: stri
           <span className="block font-heading text-4xl font-bold leading-none text-azure-900">{value}</span>{" "}
           <span className="mt-1 block text-sm text-muted">{label}</span>
         </span>
-      </Link>
+      </NavLink>
     </li>
   );
 }
@@ -292,9 +292,9 @@ async function Attention({ item, now }: { item: AttentionItem; now: Date }) {
         </svg>
         <span className="min-w-0 wrap-anywhere">{text}</span>
       </p>
-      <Link href={href} aria-label={label} className={ui.secondary}>
+      <NavLink href={href} aria-label={label} className={ui.secondary}>
         {action}
-      </Link>
+      </NavLink>
     </li>
   );
 }

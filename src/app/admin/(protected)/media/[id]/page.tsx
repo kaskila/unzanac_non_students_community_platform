@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/public/nav-link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ActionForm, SubmitButton } from "@/components/admin/action-form";
@@ -30,7 +30,7 @@ export default async function EditVideoPage({ params }: PageProps<"/admin/media/
   return (
     <div className="space-y-6">
       <p>
-        <Link href="/admin/media">{t("back")}</Link>
+        <NavLink href="/admin/media">{t("back")}</NavLink>
       </p>
       <div className="space-y-2">
         <h1 className={ui.h1}>{video.title}</h1>

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/public/nav-link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { CopyButton } from "@/components/admin/action-form";
@@ -31,7 +31,7 @@ export default async function EditAnnouncementPage({ params }: PageProps<"/admin
   return (
     <div className="space-y-6">
       <p>
-        <Link href="/admin/announcements">{t("back")}</Link>
+        <NavLink href="/admin/announcements">{t("back")}</NavLink>
       </p>
       <div className="space-y-2">
         <h1 className={ui.h1}>{announcement.title}</h1>

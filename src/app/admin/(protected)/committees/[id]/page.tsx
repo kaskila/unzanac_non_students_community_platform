@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/public/nav-link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { PhotoSection } from "@/components/admin/photo-section";
@@ -17,7 +17,7 @@ export default async function EditCommitteePage({ params }: PageProps<"/admin/co
   return (
     <div className="space-y-6">
       <p>
-        <Link href="/admin/committees">{t("back")}</Link>
+        <NavLink href="/admin/committees">{t("back")}</NavLink>
       </p>
       <h1 className={ui.h1}>{committee.name}</h1>
       {committee.isPublic && (

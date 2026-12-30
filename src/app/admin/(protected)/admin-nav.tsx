@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/public/nav-link";
 import { getTranslations } from "next-intl/server";
 import { can } from "@/server/policy";
 import { requireActor } from "@/server/session";
@@ -44,9 +44,9 @@ export async function AdminNav() {
           <span className="font-semibold text-ink">{actor.name}</span> · {t(`roles.${actor.role}`)}
         </p>
         <div className="flex flex-wrap gap-x-5">
-          <Link href="/" className={link}>
+          <NavLink href="/" className={link}>
             {t("nav.viewSite")}
-          </Link>
+          </NavLink>
           <form action={signOutAction}>
             <button type="submit" className={link}>
               {t("nav.signOut")}

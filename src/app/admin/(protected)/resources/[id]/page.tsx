@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/public/nav-link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { CopyButton } from "@/components/admin/action-form";
@@ -43,7 +43,7 @@ export default async function EditResourcePage({ params }: PageProps<"/admin/res
     return (
       <div className="space-y-6">
         <p>
-          <Link href="/admin/resources">{t("back")}</Link>
+          <NavLink href="/admin/resources">{t("back")}</NavLink>
         </p>
         <h1 className={ui.h1}>{material.title}</h1>
         <p role="status" className={ui.error}>
@@ -65,7 +65,7 @@ export default async function EditResourcePage({ params }: PageProps<"/admin/res
   return (
     <div className="space-y-8">
       <p>
-        <Link href="/admin/resources">{t("back")}</Link>
+        <NavLink href="/admin/resources">{t("back")}</NavLink>
       </p>
       <div className="space-y-2">
         <h1 className={ui.h1}>{material.title}</h1>

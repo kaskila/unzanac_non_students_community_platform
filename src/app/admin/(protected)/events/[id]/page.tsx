@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/public/nav-link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { StatusBadge } from "@/components/admin/fields";
@@ -18,7 +18,7 @@ export default async function EditEventPage({ params }: PageProps<"/admin/events
   return (
     <div className="space-y-8">
       <p>
-        <Link href="/admin/events">{t("back")}</Link>
+        <NavLink href="/admin/events">{t("back")}</NavLink>
       </p>
       <div className="space-y-2">
         <h1 className={ui.h1}>{event.title}</h1>

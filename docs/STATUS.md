@@ -96,6 +96,10 @@
 - Still needed: the regular programme (day, time, venue) and the dates of special events.
 
 ### Admin layout
+- **Speed (30 Dec 2026):** finishing sign-in ran 172 database queries, enough to leave the dashboard on "Loading…" for half a minute when a few admins signed in together on the local test database. Now 33. Keep it that way:
+  - `getActor` starts with `await connection()`: with `partialPrefetching`, Next.js renders every page a second time to prepare a copy for the browser, which doubled every admin query.
+  - Admin links use `NavLink` (no prefetching), like the public site; never `next/link` directly.
+  - After signing in, `openDashboard()` does one full page load instead of `router.replace()` with `router.refresh()`.
 - A side menu on computers (grouped, with icons; who is signed in and Sign out stay at the bottom) and a Menu button on phones, replacing the row of tabs that scrolled sideways (`admin-menu.tsx`). Pages sit on the light grey background; forms and lists are white cards (`ui.form`, `ui.card`).
 - **Colours follow the public site:** brand Azure behind the admin name and the dashboard welcome (large white text only), `azure-700` buttons, `azure-100` icon tiles, white cards on light grey. Page titles are `azure-700`, because `azure-500` fails contrast on grey.
 - **Font:** Plus Jakarta Sans for admin headings and large numbers (27 KB, `next/font`, admin layout only). Public pages still download no fonts.

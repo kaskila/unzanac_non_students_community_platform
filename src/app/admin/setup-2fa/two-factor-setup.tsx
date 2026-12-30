@@ -1,19 +1,17 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import QRCode from "qrcode";
 import { AuthSubmit } from "@/components/admin/auth-fields";
 import { PasswordField } from "@/components/admin/password-field";
 import { ui } from "@/components/admin/ui";
-import { authClient } from "@/lib/auth-client";
+import { authClient, openDashboard } from "@/lib/auth-client";
 
 type Enrolment = { qr: string; key: string; backupCodes: string[] };
 
 export function TwoFactorSetup() {
   const t = useTranslations("Admin.setup");
-  const router = useRouter();
   const [enrolment, setEnrolment] = useState<Enrolment | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -45,8 +43,7 @@ export function TwoFactorSetup() {
       setError(t("invalidCode"));
       return;
     }
-    router.replace("/admin");
-    router.refresh();
+    openDashboard();
   }
 
   if (!enrolment) {

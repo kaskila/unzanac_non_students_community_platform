@@ -1,16 +1,14 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { NavLink } from "@/components/public/nav-link";
 import { useTranslations } from "next-intl";
 import { AuthSubmit } from "@/components/admin/auth-fields";
 import { ui } from "@/components/admin/ui";
-import { authClient } from "@/lib/auth-client";
+import { authClient, openDashboard } from "@/lib/auth-client";
 
 export function VerifyForm() {
   const t = useTranslations("Admin.verify");
-  const router = useRouter();
   const [mode, setMode] = useState<"app" | "backup">("app");
   const [error, setError] = useState<{ message: string; restart: boolean } | null>(null);
   const [pending, setPending] = useState(false);
@@ -32,8 +30,7 @@ export function VerifyForm() {
       else setError({ message: t("invalid"), restart: false });
       return;
     }
-    router.replace("/admin");
-    router.refresh();
+    openDashboard();
   }
 
   return (
@@ -41,7 +38,7 @@ export function VerifyForm() {
       <p id="code-help" className="text-center">{mode === "app" ? t("body") : t("backupBody")}</p>
       {error && (
         <p role="alert" className={ui.error}>
-          {error.message} {error.restart && <Link href="/admin/login">{t("signInAgain")}</Link>}
+          {error.message} {error.restart && <NavLink href="/admin/login">{t("signInAgain")}</NavLink>}
         </p>
       )}
       <div>

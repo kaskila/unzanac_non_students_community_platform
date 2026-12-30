@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/public/nav-link";
 import { getTranslations } from "next-intl/server";
 import { ui } from "@/components/admin/ui";
 import { listLeadersForAdmin } from "@/server/services/leaders";
@@ -11,7 +11,7 @@ export default async function NewLeaderPage() {
   return (
     <div className="space-y-6">
       <p>
-        <Link href="/admin/leadership">{t("back")}</Link>
+        <NavLink href="/admin/leadership">{t("back")}</NavLink>
       </p>
       <h1 className={ui.h1}>{t("newTitle")}</h1>
       <LeaderForm leader={null} nextSortOrder={Math.max(-1, ...leaders.map((l) => l.sortOrder)) + 1} />

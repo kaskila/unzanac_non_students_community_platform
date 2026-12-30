@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { authInput, AuthSubmit, FieldIcon } from "@/components/admin/auth-fields";
 import { PasswordField } from "@/components/admin/password-field";
 import { ui } from "@/components/admin/ui";
-import { authClient } from "@/lib/auth-client";
+import { authClient, openDashboard } from "@/lib/auth-client";
 
 export function LoginForm() {
   const t = useTranslations("Admin.login");
@@ -43,8 +43,7 @@ export function LoginForm() {
       return;
     }
     // First sign-in after an invite: no 2FA yet, so the guard sends them to setup.
-    router.replace("/admin");
-    router.refresh();
+    openDashboard();
   }
 
   return (

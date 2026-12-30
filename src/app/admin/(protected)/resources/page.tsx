@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/public/nav-link";
 import { getTranslations } from "next-intl/server";
 import { StatusBadge } from "@/components/admin/fields";
 import { ui } from "@/components/admin/ui";
@@ -13,9 +13,9 @@ export default async function ResourcesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className={ui.h1}>{t("title")}</h1>
-        <Link href="/admin/resources/new" className={ui.primary}>
+        <NavLink href="/admin/resources/new" className={ui.primary}>
           {t("new")}
-        </Link>
+        </NavLink>
       </div>
       <p className={ui.muted}>{t("intro")}</p>
       {materials.length === 0 ? (
@@ -25,7 +25,7 @@ export default async function ResourcesPage() {
           {materials.map((m) => (
             <li key={m.id} className={ui.card}>
               <p className="font-bold">
-                <Link href={`/admin/resources/${m.id}`}>{m.title}</Link>
+                <NavLink href={`/admin/resources/${m.id}`}>{m.title}</NavLink>
               </p>
               <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
                 {m.deletedAt ? (

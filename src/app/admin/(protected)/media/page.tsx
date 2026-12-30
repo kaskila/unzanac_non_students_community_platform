@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/public/nav-link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ActionForm, SubmitButton } from "@/components/admin/action-form";
 import { StatusBadge, TextField } from "@/components/admin/fields";
@@ -42,7 +42,7 @@ export default async function MediaPage() {
           </ActionForm>
         ) : (
           <p className={ui.muted}>
-            {t("noChannel")} <Link href="/admin/content">{t("setChannel")}</Link>
+            {t("noChannel")} <NavLink href="/admin/content">{t("setChannel")}</NavLink>
           </p>
         )}
       </section>
@@ -63,7 +63,7 @@ export default async function MediaPage() {
                 )}
                 <div className="min-w-0 space-y-1">
                   <p className="font-bold">
-                    <Link href={`/admin/media/${v.id}`}>{v.title}</Link>
+                    <NavLink href={`/admin/media/${v.id}`}>{v.title}</NavLink>
                   </p>
                   <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
                     <StatusBadge tone={v.status === "PUBLISHED" ? "live" : v.status === "DRAFT" ? "draft" : "muted"}>

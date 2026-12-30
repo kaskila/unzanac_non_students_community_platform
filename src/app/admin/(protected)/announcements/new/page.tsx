@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/public/nav-link";
 import { getTranslations } from "next-intl/server";
 import { ui } from "@/components/admin/ui";
 import { listCommitteesForAdmin } from "@/server/services/committees";
@@ -11,7 +11,7 @@ export default async function NewAnnouncementPage() {
   return (
     <div className="space-y-6">
       <p>
-        <Link href="/admin/announcements">{t("back")}</Link>
+        <NavLink href="/admin/announcements">{t("back")}</NavLink>
       </p>
       <h1 className={ui.h1}>{t("newTitle")}</h1>
       <AnnouncementForm announcement={null} committees={committees} />

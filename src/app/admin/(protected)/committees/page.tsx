@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/public/nav-link";
 import { getTranslations } from "next-intl/server";
 import { StatusBadge } from "@/components/admin/fields";
 import { ui } from "@/components/admin/ui";
@@ -12,9 +12,9 @@ export default async function CommitteesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className={ui.h1}>{t("title")}</h1>
-        <Link href="/admin/committees/new" className={ui.primary}>
+        <NavLink href="/admin/committees/new" className={ui.primary}>
           {t("new")}
-        </Link>
+        </NavLink>
       </div>
       <p className={ui.muted}>{t("intro")}</p>
       <ul className="space-y-3">
@@ -22,7 +22,7 @@ export default async function CommitteesPage() {
           <li key={c.id} className={`${ui.card} flex flex-wrap items-center justify-between gap-3`}>
             <div>
               <p className="font-bold">
-                <Link href={`/admin/committees/${c.id}`}>{c.name}</Link>
+                <NavLink href={`/admin/committees/${c.id}`}>{c.name}</NavLink>
               </p>
               <p className="text-sm text-muted">{c.meetingInfo ?? t("noMeetingInfo")}</p>
             </div>

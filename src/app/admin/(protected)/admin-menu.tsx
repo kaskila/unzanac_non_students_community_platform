@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import Link from "next/link";
+import { NavLink } from "@/components/public/nav-link";
 import { usePathname } from "next/navigation";
 import { ADMIN_ICONS } from "./admin-icons";
 
@@ -46,7 +46,7 @@ export function AdminMenu({ groups, label, menuLabel, children }: { groups: Menu
                   const current = isCurrent(pathname, link.href);
                   return (
                     <li key={link.href}>
-                      <Link
+                      <NavLink
                         href={link.href}
                         aria-current={current ? "page" : undefined}
                         onClick={() => setOpen(false)}
@@ -62,7 +62,7 @@ export function AdminMenu({ groups, label, menuLabel, children }: { groups: Menu
                           {ADMIN_ICONS[link.href]}
                         </svg>
                         <span className="min-w-0 [overflow-wrap:anywhere]">{link.label}</span>
-                      </Link>
+                      </NavLink>
                     </li>
                   );
                 })}

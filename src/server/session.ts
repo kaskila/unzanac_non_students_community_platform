@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
 import { forbidden, redirect } from "next/navigation";
+import { connection } from "next/server";
 import { auth } from "@/server/auth";
 import { can, isAdminRole, type Action, type Actor } from "@/server/policy";
 
@@ -9,6 +10,9 @@ export type SessionActor = Actor & { twoFactorEnabled: boolean };
 
 /** The signed-in admin for this request, or null. Deduplicated per request. */
 export const getActor = cache(async (): Promise<SessionActor | null> => {
+  // Only for real requests. With partialPrefetching, Next.js also renders each page a second time to prepare
+  // a copy for the browser; without this, every admin page ran all of its database queries twice.
+  await connection();
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return null;
   const { user } = session;
