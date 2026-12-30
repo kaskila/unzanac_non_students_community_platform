@@ -19,8 +19,10 @@ import { storage, UPLOAD_URL_SECONDS } from "@/server/storage";
 const PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_BYTES = 10 * 1024 * 1024;
 
-type Shape = { widths: readonly number[]; /** height / width */ aspect: number };
+type Shape = { widths: readonly number[]; /** height / width; "full" keeps the whole picture */ aspect: number | "full" };
 const BANNER: Shape = { widths: HERO_WIDTHS, aspect: HERO_ASPECT };
+/** Announcements: often posters, so nothing is cut off and small text gets a little more quality. */
+export const WHOLE_PICTURE: Shape = { widths: HERO_WIDTHS, aspect: "full" };
 
 export function assertPhotoSize(size: number) {
   if (!Number.isInteger(size) || size <= 0 || size > MAX_BYTES) throw new ServiceError("file_size");
@@ -89,14 +91,20 @@ export async function finishBannerUpload(
   if (!check.ok || !PHOTO_TYPES.has(check.mimeType)) return fail(check.ok ? "photo_type" : `file_${check.reason}`);
 
   const version = randomBytes(6).toString("base64url").replace(/[^A-Za-z0-9]/g, "x");
+  const full = shape.aspect === "full";
+  let aspect = full ? 1 : (shape.aspect as number);
   try {
+    if (full) {
+      const { width: w, height: h, orientation = 1 } = await sharp(original).metadata();
+      aspect = orientation >= 5 ? w / h : h / w; // 5–8: the phone stored the picture on its side
+    }
     for (const width of shape.widths) {
       const banner = () =>
         sharp(original)
           .rotate() // respect the phone's orientation flag before it is dropped
-          .resize({ width, height: Math.round(width * shape.aspect), fit: "cover", position: "attention" });
-      const webp = await banner().webp({ quality: HERO_QUALITY }).toBuffer();
-      const avif = await banner().avif({ quality: HERO_AVIF_QUALITY, effort: 4 }).toBuffer();
+          .resize({ width, height: Math.round(width * aspect), fit: "cover", position: "attention" });
+      const webp = await banner().webp({ quality: full ? 65 : HERO_QUALITY }).toBuffer();
+      const avif = await banner().avif({ quality: full ? 50 : HERO_AVIF_QUALITY, effort: 4 }).toBuffer();
       await store.put(heroImageKey(targetId, version, width, "webp"), new Uint8Array(webp), "image/webp");
       await store.put(heroImageKey(targetId, version, width, "avif"), new Uint8Array(avif), "image/avif");
     }
@@ -106,7 +114,7 @@ export async function finishBannerUpload(
 
   await store.remove(pending.storageKey);
   await prisma.pendingUpload.delete({ where: { id: pending.id } });
-  return { targetId, version };
+  return { targetId, version, aspect };
 }
 
 /** Delete every resized copy of one version. */

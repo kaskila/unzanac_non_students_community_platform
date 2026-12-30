@@ -58,7 +58,8 @@ model Announcement {
   committeeId  String?
   committee    Committee?           @relation(fields: [committeeId], references: [id], onDelete: SetNull)
   pinned       Boolean              @default(false)
-  photoVersion String? // optional photo, stored like a committee's
+  photoVersion String? // optional photo, stored like a committee's but never cropped
+  photoAspect  Float? // height / width; null for photos from before 29 Dec 2026, cropped to a banner
   photoAlt     String?
   status       ContentStatus        @default(DRAFT)
   publishAt    DateTime?            @db.Timestamptz(3) // set on publish; a future value means scheduled

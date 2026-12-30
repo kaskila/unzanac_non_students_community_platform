@@ -57,12 +57,17 @@ type Announcement = Awaited<ReturnType<typeof getLiveAnnouncements>>[number];
 export async function AnnouncementCard({ announcement: a, compact = false }: { announcement: Announcement; compact?: boolean }) {
   const [tc, format] = await Promise.all([getTranslations("Content"), getFormatter()]);
   const photo = compact ? null : uploadedPhoto(a);
+  const upright = photo !== null && photo.height > photo.width * 0.8; // posters: beside the text on wider screens
   return (
     <li
-      className={`${pub.linkCard} shadow-sm hover:border-azure-300 ${photo ? "space-y-3" : "flex gap-3"} ${a.pinned ? "border-l-4 border-l-azure-500" : ""}`}
+      className={`${pub.linkCard} shadow-sm hover:border-azure-300 ${photo ? (upright ? "space-y-3 sm:flex sm:gap-5 sm:space-y-0" : "space-y-3") : "flex gap-3"} ${a.pinned ? "border-l-4 border-l-azure-500" : ""}`}
     >
       {photo ? (
-        <NearPicture {...photo} sizes="(min-width: 768px) 704px, 100vw" className="w-full overflow-hidden rounded-lg bg-azure-100" />
+        <NearPicture
+          {...photo}
+          sizes={upright ? "(min-width: 640px) 256px, 100vw" : "(min-width: 768px) 704px, 100vw"}
+          className={`w-full overflow-hidden rounded-lg bg-azure-100 ${upright ? "sm:w-64 sm:shrink-0 sm:self-start" : ""}`}
+        />
       ) : (
         <AnnouncementIcon category={a.category} />
       )}

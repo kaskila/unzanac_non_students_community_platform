@@ -318,7 +318,7 @@
           "alt": "Description",
           "altHint": "What the photo shows, e.g. \"Young people playing football at the youth day\". Read out to blind visitors.",
           "file": "New photo",
-          "fileHint": "JPG, PNG or WebP up to 10 MB. Wide photos work best; it is cropped to a banner shape, so posters with small text may be cut off. Ask the people in the photo first.",
+          "fileHint": "JPG, PNG or WebP up to 10 MB. The whole picture is shown, so posters work too. Ask the people in the photo first.",
           "submit": "Upload photo",
           "uploading": "Uploading… {percent}%",
           "progress": "Upload progress",

@@ -11,7 +11,7 @@ type Props = Omit<ComponentProps<typeof PhotoUpload>, "texts"> & {
   deleteAction?: () => Promise<void>;
 };
 
-/** Edit pages: the current banner photo, a delete button and the upload form. */
+/** Edit pages: the current photo, a delete button and the upload form. */
 export async function PhotoSection({ texts, photo, deleteAction, ...upload }: Props) {
   const t = await getTranslations(texts);
   return (
@@ -21,7 +21,7 @@ export async function PhotoSection({ texts, photo, deleteAction, ...upload }: Pr
       </h2>
       {photo ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={photo.src} srcSet={photo.srcSet} sizes="384px" alt={photo.alt} width={480} height={210} className="w-full max-w-sm rounded" />
+        <img src={photo.src} srcSet={photo.srcSet} sizes="384px" alt={photo.alt} width={photo.width} height={photo.height} className="w-full max-w-sm rounded" />
       ) : (
         <p className={ui.muted}>{t("none")}</p>
       )}

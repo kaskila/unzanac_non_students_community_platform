@@ -1,7 +1,7 @@
 # Project status
 
 **Updated:** 29 Dec 2026
-**Current branch:** `about-page` (from `home-page`)
+**Current branch:** `announcement-full-photos` (from `about-page`)
 
 ## Done
 
@@ -60,7 +60,7 @@
 ### Announcements page design (28 Dec 2026)
 - `/announcements`: "Pinned" and "Latest" sections; each card has an icon for its category, is tappable all over, and keeps its own "Share on WhatsApp" link. A "Stay in touch" panel links to the congregation's WhatsApp group (Site content → Social links; hidden when empty).
 - Each announcement's page has the icon, a share button and up to three more announcements.
-- Photos are optional: "Save draft and add a photo" on a new announcement, or the Photo section when editing one. Same checks, sizes and storage as committee photos (migration `20261229090000_announcement_photos`). The home page stays text-only to keep its data budget.
+- Photos are optional: "Save draft and add a photo" on a new announcement, or the Photo section when editing one. Same checks, sizes and storage as committee photos (migration `20261229090000_announcement_photos`). The whole picture is kept, never cropped, so posters can be read (`photoAspect`, migration `20261229170000_announcement_photo_aspect`); photos uploaded before that were cropped and need uploading again. The home page stays text-only to keep its data budget.
 
 ### Home page redesign
 - Announcements and "This week" appear only when there is something to show. Announcements: two at most (pinned first), with "View more announcements" when there are more.

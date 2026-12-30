@@ -6,7 +6,7 @@ import { prisma } from "@/server/db";
 import { ServiceError } from "@/server/errors";
 import { fields } from "@/server/forms";
 import { can, type Actor } from "@/server/policy";
-import { finishBannerUpload, parsePhotoAlt, removeBanner, startBannerUpload } from "@/server/services/banner";
+import { finishBannerUpload, parsePhotoAlt, removeBanner, startBannerUpload, WHOLE_PICTURE } from "@/server/services/banner";
 
 export const ANNOUNCEMENT_CATEGORIES = Object.values(AnnouncementCategory);
 export const ANNOUNCEMENT_INTENTS = ["save", "publish", "unpublish", "archive"] as const;
@@ -121,9 +121,9 @@ export async function startAnnouncementPhotoUpload(actor: Actor, id: string, inp
 export async function finishAnnouncementPhotoUpload(actor: Actor, uploadId: string, altInput: string) {
   assertCanManage(actor);
   const photoAlt = parsePhotoAlt(altInput);
-  const { targetId: id, version } = await finishBannerUpload("ANNOUNCEMENT", uploadId);
+  const { targetId: id, version, aspect } = await finishBannerUpload("ANNOUNCEMENT", uploadId, undefined, WHOLE_PICTURE);
   const before = await prisma.announcement.findUnique({ where: { id }, select: { photoVersion: true } });
-  await prisma.announcement.update({ where: { id }, data: { photoVersion: version, photoAlt } });
+  await prisma.announcement.update({ where: { id }, data: { photoVersion: version, photoAlt, photoAspect: aspect } });
   if (before?.photoVersion) await removeBanner(id, before.photoVersion);
   await audit({ actorId: actor.id, action: "announcement.photo", entityType: "announcement", entityId: id });
 }
@@ -132,7 +132,7 @@ export async function deleteAnnouncementPhoto(actor: Actor, id: string) {
   assertCanManage(actor);
   const announcement = await prisma.announcement.findUnique({ where: { id }, select: { photoVersion: true } });
   if (!announcement?.photoVersion) return;
-  await prisma.announcement.update({ where: { id }, data: { photoVersion: null, photoAlt: null } });
+  await prisma.announcement.update({ where: { id }, data: { photoVersion: null, photoAlt: null, photoAspect: null } });
   await removeBanner(id, announcement.photoVersion);
   await audit({ actorId: actor.id, action: "announcement.photo_delete", entityType: "announcement", entityId: id });
 }

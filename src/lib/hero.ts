@@ -26,11 +26,14 @@ export function heroSrcSet(slideId: string, version: string, format: HeroFormat 
 export type BannerPhoto = { alt: string; src: string; srcSet: string; avifSrcSet: string; width: number; height: number };
 export const BANNER_SIZE = { width: 960, height: 960 * HERO_ASPECT };
 
+type PhotoFields = { id: string; photoVersion: string | null; photoAlt: string | null; /** height / width, when not a banner */ photoAspect?: number | null };
+
 /** The uploaded photo of a committee or an announcement, or null when it has none. */
-export function uploadedPhoto(item: { id: string; photoVersion: string | null; photoAlt: string | null }): BannerPhoto | null {
+export function uploadedPhoto(item: PhotoFields): BannerPhoto | null {
   if (!item.photoVersion) return null;
   return {
-    ...BANNER_SIZE,
+    width: BANNER_SIZE.width,
+    height: Math.round(BANNER_SIZE.width * (item.photoAspect ?? HERO_ASPECT)),
     alt: item.photoAlt ?? "",
     src: heroImageUrl(item.id, item.photoVersion, 960),
     srcSet: heroSrcSet(item.id, item.photoVersion),

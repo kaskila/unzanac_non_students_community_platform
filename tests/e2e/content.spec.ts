@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import sharp from "sharp";
 import { toLocalInput } from "../../src/lib/dates";
 import { acceptInvite, alertMessage, enrolTwoFactor, gotoFresh, inviteAdmin, signIn } from "./helpers";
 
@@ -291,7 +292,8 @@ test("an announcement's optional photo: added to a draft, shown once published, 
   await admin.getByRole("button", { name: "Save draft and add a photo" }).click();
   await expect(admin).toHaveURL(/\/admin\/announcements\/[a-z0-9]+#photo$/);
   await admin.getByLabel("Description", { exact: true }).fill("The choir after the concert");
-  await admin.getByLabel("New photo", { exact: true }).setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: PNG });
+  const poster = await sharp({ create: { width: 300, height: 450, channels: 3, background: "#2f6fa8" } }).png().toBuffer();
+  await admin.getByLabel("New photo", { exact: true }).setInputFiles({ name: "poster.png", mimeType: "image/png", buffer: poster });
   await admin.getByRole("button", { name: "Upload photo" }).click();
   await expect(admin.getByRole("status").filter({ hasText: "Photo saved." })).toBeVisible();
   await expectNoAxeViolations(admin);
@@ -303,7 +305,13 @@ test("an announcement's optional photo: added to a draft, shown once published, 
   await expectNoAxeViolations(page);
   await page.getByRole("link", { name: "Choir concert photos", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Choir concert photos" })).toBeVisible();
-  await expect(page.getByRole("article").locator('img[alt="The choir after the concert"]')).toBeVisible();
+  const picture = page.getByRole("article").locator('img[alt="The choir after the concert"]');
+  await expect(picture).toBeVisible();
+  await expect(picture).toHaveJSProperty("complete", true);
+  // An upright poster is shown whole: same shape as the upload, in the file and on the page.
+  const shape = await picture.evaluate((img: HTMLImageElement) => [img.naturalHeight / img.naturalWidth, img.clientHeight / img.clientWidth]);
+  expect(shape[0]).toBeCloseTo(1.5, 1);
+  expect(shape[1]).toBeCloseTo(1.5, 1);
 
   await admin.getByRole("button", { name: "Delete photo" }).click();
   await expect(admin.getByText("No photo. The site shows an icon")).toBeVisible();

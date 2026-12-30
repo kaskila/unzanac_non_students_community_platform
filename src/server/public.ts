@@ -72,6 +72,7 @@ function liveAnnouncementWhere(now: Date) {
 
 const announcementSelect = {
   id: true,
+  photoAspect: true,
   photoVersion: true,
   photoAlt: true,
   slug: true,
