@@ -12,6 +12,8 @@ const WELCOME = { messageTitle: "Welcome message", leaderRole: "Rector", leaderN
 /** The church's spot, from the congregation's Google Maps link (maps.app.goo.gl/x1rju4fHfrWR29yJ9). */
 export const CHURCH_COORDINATES = { lat: "-15.390551", lng: "28.327913" };
 
+export const STORY_ROWS = 6;
+
 const text = (max: number) => z.string().trim().max(max);
 const optionalUrl = z
   .string()
@@ -60,7 +62,9 @@ export const SITE_CONTENT_SCHEMAS = {
       .refine((v) => v === "" || (Number.isFinite(Number(v)) && Math.abs(Number(v)) <= 180), "longitude"),
   }),
   visit: z.object({ body: text(4000).min(1) }),
-  about: z.object({ body: text(6000).min(1) }),
+  // About page. "How we run" and the story's moments stay hidden until they are filled in.
+  about: z.object({ body: text(6000).min(1), howWeRun: text(3000).default("") }),
+  story: z.object({ items: z.array(z.object({ when: text(20).min(1), text: text(240).min(1) })).max(STORY_ROWS) }),
   contacts: z.object({ items: z.array(contact).max(8) }),
   social: z.object({
     youtube: optionalUrl,
@@ -129,7 +133,9 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       "",
       "Our congregation serves through nine committees, from the choir and orchestra to first aid and catering. [Meet the committees](/committees) or [plan your visit](/visit).",
     ].join("\n"),
+    howWeRun: "",
   },
+  story: { items: [] },
   contacts: { items: [] },
   social: {
     youtube: "https://www.youtube.com/@UNZANACMUSICDEPT",

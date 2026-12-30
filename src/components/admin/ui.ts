@@ -1,9 +1,11 @@
 // Shared admin styles. Built from brand tokens only (docs/PLAN.md §3.3).
 
 export const ui = {
-  card: "rounded-lg border border-line bg-white p-5",
-  h1: "text-2xl font-bold text-azure-900",
-  h2: "text-lg font-bold text-azure-900",
+  card: "rounded-xl border border-line bg-white p-5 shadow-sm",
+  form: "space-y-4 rounded-xl border border-line bg-white p-5 shadow-sm", // <ActionForm className> on a page of its own
+  // azure-700, not the public pages' azure-500: that one is only allowed on white, and admin pages are light grey.
+  h1: "font-heading text-[1.75rem] font-semibold leading-tight tracking-tight text-azure-700 sm:text-[2rem]",
+  h2: "font-heading text-xl font-bold text-azure-900",
   label: "block font-semibold",
   input:
     "mt-1 block min-h-11 w-full rounded-md border border-muted bg-white px-3 text-ink focus-visible:border-azure-700",

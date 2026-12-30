@@ -26,11 +26,14 @@ export function heroSrcSet(slideId: string, version: string, format: HeroFormat 
 export type BannerPhoto = { alt: string; src: string; srcSet: string; avifSrcSet: string; width: number; height: number };
 export const BANNER_SIZE = { width: 960, height: 960 * HERO_ASPECT };
 
+type PhotoFields = { id: string; photoVersion: string | null; photoAlt: string | null; /** height / width, when not a banner */ photoAspect?: number | null };
+
 /** The uploaded photo of a committee or an announcement, or null when it has none. */
-export function uploadedPhoto(item: { id: string; photoVersion: string | null; photoAlt: string | null }): BannerPhoto | null {
+export function uploadedPhoto(item: PhotoFields): BannerPhoto | null {
   if (!item.photoVersion) return null;
   return {
-    ...BANNER_SIZE,
+    width: BANNER_SIZE.width,
+    height: Math.round(BANNER_SIZE.width * (item.photoAspect ?? HERO_ASPECT)),
     alt: item.photoAlt ?? "",
     src: heroImageUrl(item.id, item.photoVersion, 960),
     srcSet: heroSrcSet(item.id, item.photoVersion),
@@ -66,6 +69,12 @@ export function defaultHeroSlides(): CarouselSlide[] {
     avifSrcSet: HERO_WIDTHS.map((w) => `${defaultHeroUrl(p.name, w, "avif")} ${w}w`).join(", "),
   }));
 }
+
+// ── The photo beside the admin sign-in form ──
+// The first built-in photo, whole instead of cropped to a banner. `npm run hero` writes public/hero/sign-in-<w>.
+export const SIGN_IN_PHOTO = { name: "sign-in", source: "1-congregation-steps", width: 1684, height: 1140 } as const;
+export const signInSrcSet = (format: HeroFormat) =>
+  HERO_WIDTHS.map((w) => `/hero/${SIGN_IN_PHOTO.name}-${w}.${format} ${w}w`).join(", ");
 
 // ── The Rector's portrait (welcome section) ──
 // Original: assets/people/rector.png (1124×1399, transparent). `npm run hero` writes public/hero/rector-<w>.webp.

@@ -8,11 +8,12 @@ const BUDGET = {
   repeatVisit: 20 * 1024, // second visit with a warm browser cache
 };
 
-test("home page shows the welcome, committees and YouTube link", async ({ page }) => {
+test("home page shows the welcome, two committees and YouTube link", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Welcome to our congregation" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Committees" })).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: "Secretariat" })).toBeVisible();
+  const committees = page.getByRole("region", { name: "Committees" });
+  await expect(committees.getByRole("listitem")).toHaveCount(2);
+  await expect(committees.getByRole("link", { name: "View more committees" })).toHaveAttribute("href", "/committees");
   await expect(page.getByRole("link", { name: "Watch on YouTube" })).toHaveAttribute(
     "href",
     "https://www.youtube.com/@UNZANACMUSICDEPT",
@@ -63,7 +64,7 @@ test("public pages don't scroll sideways with text at 200%", async ({ page }) =>
 });
 
 test("tapping anywhere on a committee card opens it", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/committees");
   const card = page.getByRole("listitem").filter({ hasText: "Secretariat" });
   const box = (await card.boundingBox())!;
   await card.click({ position: { x: box.width - 12, y: box.height - 8 } });

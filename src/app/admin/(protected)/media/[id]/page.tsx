@@ -46,7 +46,7 @@ export default async function EditVideoPage({ params }: PageProps<"/admin/media/
         // eslint-disable-next-line @next/next/no-img-element
         <img src={video.thumbnailUrl} alt="" width={320} height={180} className="rounded-lg" />
       )}
-      <ActionForm action={updateVideoAction.bind(null, video.id)}>
+      <ActionForm action={updateVideoAction.bind(null, video.id)} className={ui.form}>
         <TextField name="title" label={t("fields.title")} required maxLength={200} defaultValue={video.title} />
         <TextArea name="description" label={t("fields.description")} rows={4} maxLength={2000} defaultValue={video.description} />
         <div className="grid gap-4 sm:grid-cols-2">

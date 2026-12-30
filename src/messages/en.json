@@ -25,16 +25,14 @@
     "nextServicePending": "Service times will be published here soon.",
     "addToCalendar": "Add to calendar",
     "directions": "Directions",
-    "pinned": "Pinned",
     "announcementsTitle": "Announcements",
-    "noAnnouncements": "No announcements at the moment.",
-    "allAnnouncements": "All announcements",
+    "moreAnnouncements": "View more announcements",
     "thisWeekTitle": "This week",
-    "noEventsThisWeek": "Nothing else is planned this week.",
-    "allEvents": "All events",
+    "allEvents": "View all activities",
     "scheduleTitle": "Regular schedule",
     "committeesTitle": "Committees",
-    "committeesIntro": "Our congregation serves through these committees. Ask any minister how to join one.",
+    "committeesIntro": "Our congregation serves through its committees. All members are encouraged to join at least one. Ask the Youth Leader to join.",
+    "moreCommittees": "View more committees",
     "watchTitle": "Watch and listen",
     "watchBody": "Choir, music and services from the UNZANAC Music Department.",
     "watchLink": "Watch on YouTube",
@@ -78,6 +76,7 @@
     },
     "nav": {
       "label": "Admin menu",
+      "menu": "Menu",
       "dashboard": "Dashboard",
       "register": "Register",
       "users": "Admin users",
@@ -91,12 +90,16 @@
       "media": "Media",
       "resources": "Resources",
       "homePhotos": "Home photos",
+      "aboutPhotos": "About photos",
+      "leadership": "Leadership",
       "groupContent": "Content",
       "groupWebsite": "Website",
       "groupPeople": "People"
     },
     "login": {
-      "title": "Admin sign in",
+      "title": "Welcome back",
+      "greeting": "Good {part, select, morning {morning} afternoon {afternoon} other {evening}}",
+      "intro": "Sign in to look after the UNZANAC website.",
       "email": "Email",
       "password": "Password",
       "submit": "Sign in",
@@ -106,7 +109,9 @@
       "blocked": "This account is deactivated. Contact an owner.",
       "tooMany": "Too many attempts. Wait a minute and try again.",
       "generic": "Something went wrong. Please try again.",
-      "accountReady": "Your account is ready. Sign in to continue."
+      "accountReady": "Your account is ready. Sign in to continue.",
+      "forgot": "Forgot your password?",
+      "forgotHelp": "Ask an owner for a reset link. They can make one for you under Admin users."
     },
     "verify": {
       "title": "Enter your code",
@@ -118,7 +123,10 @@
       "useApp": "Use the authenticator app instead",
       "invalid": "That code didn't work. Check that your phone's clock is correct and try again.",
       "expired": "Sign-in took too long. Please sign in again.",
-      "locked": "Too many wrong codes. Wait 15 minutes, then sign in again."
+      "locked": "Too many wrong codes. Wait 15 minutes, then sign in again.",
+      "step": "Step 2 of 2",
+      "signInAgain": "Sign in again",
+      "backupBody": "Enter one of the backup codes you wrote down. Each code works once."
     },
     "setup": {
       "title": "Set up two-step sign-in",
@@ -155,14 +163,133 @@
       }
     },
     "dashboard": {
-      "welcome": "Welcome, {name}",
-      "role": "You're signed in as {role}.",
-      "quiet": "Nothing has been posted for {days} days. A short announcement keeps the site useful.",
+      "welcome": "Good {part, select, morning {morning} afternoon {afternoon} other {evening}}, {name}",
       "newAnnouncement": "New announcement",
       "newEvent": "New event",
-      "live": "Live announcements",
-      "drafts": "Drafts",
-      "expiring": "Expiring in the next 3 days"
+      "nextService": "Next service",
+      "stats": {
+        "label": "On the website",
+        "announcements": "Live announcements",
+        "dates": "Dates in the next 30 days",
+        "committees": "Committees",
+        "videos": "Videos"
+      },
+      "attention": {
+        "title": "Needs your attention",
+        "none": "Nothing needs your attention. The website is up to date.",
+        "expiring": "“{title}” comes off the website {when, select, tonight {tonight at midnight} today {today at {time}} endOf {at the end of {day}} other {on {day} at {time}}}.",
+        "extend": "Extend",
+        "extendLabel": "Extend “{title}”",
+        "quiet": "Nothing has been posted for {days} days. A short announcement keeps the site useful.",
+        "quietAction": "Post one",
+        "noDates": "No services or events are coming up on the website.",
+        "noService": "No service times are listed, so the home page can't show the next service.",
+        "addEvent": "Add event",
+        "drafts": "{count, plural, one {# announcement is} other {# announcements are}} saved as a draft.",
+        "review": "Review",
+        "noRector": "The Rector isn't on the About page yet.",
+        "addLeader": "Add Rector",
+        "committeePhotos": "{count, plural, one {# committee has} other {# committees have}} no photo.",
+        "addPhotos": "Add photos"
+      },
+      "live": {
+        "title": "On the website now",
+        "none": "No announcements are on the website.",
+        "all": "All announcements",
+        "until": "Until {date}",
+        "noEnd": "No end date"
+      },
+      "coming": {
+        "title": "Coming up",
+        "none": "Nothing is coming up yet.",
+        "all": "All events",
+        "cancelled": "Cancelled"
+      },
+      "activity": {
+        "title": "Recent activity",
+        "none": "Nothing has been changed yet.",
+        "all": "Full audit log",
+        "line": "<who>{name}</who> {what}",
+        "system": "The system",
+        "unknown": "made a change ({action})",
+        "actions": {
+          "announcement": {
+            "create": "added an announcement",
+            "update": "edited an announcement",
+            "publish": "published an announcement",
+            "unpublish": "took an announcement off the website",
+            "archive": "archived an announcement",
+            "photo": "changed the photo of an announcement",
+            "photo_delete": "removed the photo of an announcement"
+          },
+          "event": {
+            "create": "added an event",
+            "update": "edited an event",
+            "publish": "published an event",
+            "unpublish": "took an event off the website",
+            "archive": "archived an event",
+            "cancel_date": "cancelled one date of an event",
+            "move_date": "moved one date of an event",
+            "restore_date": "restored one date of an event"
+          },
+          "video": {
+            "create": "added a video",
+            "update": "edited a video",
+            "publish": "published a video",
+            "unpublish": "took a video off the website",
+            "archive": "archived a video",
+            "import": "checked YouTube for new videos"
+          },
+          "material": {
+            "create": "added a resource",
+            "update": "edited a resource",
+            "publish": "published a resource",
+            "unpublish": "took a resource off the website",
+            "archive": "archived a resource",
+            "restore": "restored a resource",
+            "delete": "deleted a resource",
+            "upload": "uploaded a file to a resource",
+            "upload_rejected": "had an uploaded file refused"
+          },
+          "committee": {
+            "create": "added a committee",
+            "update": "edited a committee",
+            "photo": "changed the photo of a committee",
+            "photo_delete": "removed the photo of a committee"
+          },
+          "leader": {
+            "create": "added a leader",
+            "update": "edited a leader",
+            "delete": "deleted a leader",
+            "photo": "changed the photo of a leader",
+            "photo_delete": "removed the photo of a leader"
+          },
+          "hero": {
+            "upload": "added a slider photo",
+            "update": "edited a slider photo",
+            "delete": "deleted a slider photo"
+          },
+          "site": {
+            "update": "edited the site content"
+          },
+          "privacy": {
+            "publish": "published a privacy notice"
+          },
+          "admin": {
+            "invite": "invited an admin",
+            "invite_revoke": "cancelled an admin invite",
+            "invite_accept": "joined as an admin",
+            "reset_link": "made a reset link for an admin",
+            "reset_accept": "reset their sign-in",
+            "role_change": "changed an admin's role",
+            "deactivate": "deactivated an admin",
+            "reactivate": "reactivated an admin"
+          },
+          "storage": {
+            "purge": "cleared out old files"
+          }
+        }
+      }
     },
     "users": {
       "title": "Admin users",
@@ -318,7 +445,7 @@
           "alt": "Description",
           "altHint": "What the photo shows, e.g. \"Young people playing football at the youth day\". Read out to blind visitors.",
           "file": "New photo",
-          "fileHint": "JPG, PNG or WebP up to 10 MB. Wide photos work best; it is cropped to a banner shape, so posters with small text may be cut off. Ask the people in the photo first.",
+          "fileHint": "JPG, PNG or WebP up to 10 MB. The whole picture is shown, so posters work too. Ask the people in the photo first.",
           "submit": "Upload photo",
           "uploading": "Uploading… {percent}%",
           "progress": "Upload progress",
@@ -512,8 +639,17 @@
       },
       "about": {
         "title": "\"About us\" page",
-        "intro": "Who the congregation is. Shown under About in the main menu.",
-        "body": "Text"
+        "intro": "Who the congregation is. Shown under About in the main menu, below the photos.",
+        "body": "Text",
+        "howWeRun": "How we run",
+        "howWeRunHint": "Optional: services, committees and who leads what. The same formatting works here. Leave empty to hide it."
+      },
+      "story": {
+        "title": "\"Our story\" on the About page",
+        "intro": "The key moments of the congregation, oldest first. Rows left empty are skipped; with none, the section is hidden.",
+        "row": "Moment {n}",
+        "when": "Year or date",
+        "text": "What happened (one sentence)"
       },
       "terms": {
         "title": "Terms of use",
@@ -656,6 +792,68 @@
         "checking": "Resizing the photo…",
         "done": "Photo added."
       }
+    },
+    "aboutPhotos": {
+      "title": "About photos",
+      "intro": "Photos of congregation life for the slider at the top of the About page. They are resized for phones automatically, and location data from the camera is removed.",
+      "empty": "No photos yet. Until you add some, the About page shows the built-in congregation photos.",
+      "active": "Show on the About page"
+    },
+    "leadership": {
+      "title": "Leadership",
+      "intro": "The ministers and youth leaders on the About page. Only names, roles and photos are shown. Ask each person first, and a parent for anyone under 18.",
+      "new": "Add a person",
+      "newTitle": "Add a person",
+      "back": "← Leadership",
+      "create": "Save and add a photo",
+      "save": "Save",
+      "hidden": "Hidden",
+      "noPhoto": "No photo",
+      "teams": {
+        "MINISTERS": "Ministers",
+        "YOUTH": "Youth leadership"
+      },
+      "empty": {
+        "MINISTERS": "Nobody added yet. The About page shows the Rector from Site content → Home page welcome.",
+        "YOUTH": "Nobody added yet. The section is hidden on the About page."
+      },
+      "fields": {
+        "name": "Name",
+        "role": "Role",
+        "roleHint": "E.g. Rector, Assistant Rector, Priest, Deacon, Chairperson, Secretary.",
+        "team": "Section",
+        "sortOrder": "Order",
+        "sortOrderHint": "Lower numbers show first. The first minister (the Rector) is shown large.",
+        "message": "Short greeting (optional)",
+        "messageHint": "Shown only for the first minister.",
+        "isPublic": "Show on the About page",
+        "isPublicHint": "Untick to hide the person without deleting them."
+      },
+      "photo": {
+        "title": "Photo",
+        "none": "No photo yet. The site shows their initials in a circle.",
+        "delete": "Delete photo",
+        "upload": {
+          "file": "New photo",
+          "fileHint": "JPG, PNG or WebP up to 10 MB. Upright photos work best: head and shoulders, good light, plain background.",
+          "submit": "Upload photo",
+          "uploading": "Uploading… {percent}%",
+          "progress": "Upload progress",
+          "checking": "Resizing the photo…",
+          "done": "Photo saved."
+        }
+      },
+      "remove": {
+        "title": "Remove from the site",
+        "intro": "Deletes this person and their photo. To hide them for a while, untick “Show on the About page” instead.",
+        "submit": "Delete {name}"
+      }
+    },
+    "auth": {
+      "motto": "Serving our congregation, together",
+      "photoAlt": "Members of the UNZA congregation standing together on the church steps",
+      "backToSite": "Back to the website",
+      "showPassword": "Show password"
     }
   },
   "Content": {
@@ -782,7 +980,16 @@
     "download": "Download ({size})"
   },
   "About": {
-    "title": "About us"
+    "title": "About us",
+    "storyTitle": "Our story",
+    "howWeRunTitle": "How we run",
+    "ministersTitle": "Our ministers",
+    "ministersIntro": "The ministers who serve and care for the congregation.",
+    "youthTitle": "Youth leadership",
+    "youthIntro": "The young people who lead our youth.",
+    "portrait": "Portrait of {name}",
+    "visitTitle": "Come and worship with us",
+    "visitBody": "Everyone is welcome at our divine services."
   },
   "Contact": {
     "title": "Contact",

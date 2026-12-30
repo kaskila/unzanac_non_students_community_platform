@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import sharp from "sharp";
 import { toLocalInput } from "../../src/lib/dates";
 import { acceptInvite, alertMessage, enrolTwoFactor, gotoFresh, inviteAdmin, signIn } from "./helpers";
 
@@ -20,7 +21,7 @@ test.beforeAll(async ({ browser }) => {
   await acceptInvite(admin, inviteAdmin(ADMIN.email, ADMIN.name, "register_officer"), ADMIN.name, ADMIN.password);
   await signIn(admin, ADMIN.email, ADMIN.password);
   await enrolTwoFactor(admin, ADMIN.password);
-  await expect(admin.getByRole("heading", { name: `Welcome, ${ADMIN.name}` })).toBeVisible();
+  await expect(admin.getByRole("heading", { name: `, ${ADMIN.name}` })).toBeVisible();
 });
 
 test.afterAll(async () => {
@@ -34,13 +35,26 @@ async function expectNoAxeViolations(page: Page) {
 
 test("journey 1: an admin publishes an announcement and it appears on the home page", async ({ page }) => {
   test.setTimeout(60_000); // a long flow (home page, list page and two announcements); allow for a busy machine
+  // Nothing published yet: the home page leaves both sections out.
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Announcements" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "This week" })).toHaveCount(0);
+
   const adminMenu = admin.getByRole("navigation", { name: "Admin menu" });
+  const menuButton = admin.getByRole("button", { name: "Menu", exact: true });
+  await menuButton.click();
+  await expect(menuButton).toHaveAttribute("aria-expanded", "true");
   await adminMenu.getByRole("link", { name: "Announcements" }).click();
   await expect(admin.getByRole("heading", { level: 1, name: "Announcements" })).toBeVisible();
-  // One row of tabs: the current one is marked, and the tab row (not the page) scrolls on a phone.
+  // On a phone the menu closes after a choice; opened again, it marks the current page.
+  await expect(adminMenu).toBeHidden();
+  await menuButton.click();
   await expect(adminMenu.getByRole("link", { name: "Announcements" })).toHaveAttribute("aria-current", "page");
   await expect(adminMenu.getByRole("list", { name: "Website" })).toBeAttached();
   expect(await admin.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await expectNoAxeViolations(admin);
+  await menuButton.click();
   await admin.getByRole("link", { name: "New announcement" }).click();
   await expect(admin.getByRole("heading", { level: 1, name: "New announcement" })).toBeVisible();
 
@@ -103,6 +117,23 @@ test("journey 1: an admin publishes an announcement and it appears on the home p
   await card.click({ position: { x: box.width - 10, y: 10 } });
   await expect(page.getByRole("heading", { level: 1, name: "Youth day: sports & fellowship" })).toBeVisible();
   await expect(page.getByRole("region", { name: "More announcements" })).toContainText("Annual thanksgiving service");
+
+  // The home page shows two, pinned first; with a third there is a button to the rest.
+  await gotoFresh(page, "/", () => expect(section.getByRole("listitem")).toHaveCount(2, { timeout: 1000 }));
+  await expect(section.getByRole("listitem").first()).toContainText("Pinned · Divine services");
+  await expect(section.getByRole("link", { name: "View more announcements" })).toHaveCount(0);
+  await admin.getByRole("link", { name: "New announcement" }).click();
+  await admin.getByLabel("Title").fill("Church cleaning on Friday");
+  await admin.getByLabel("Text", { exact: true }).fill("Bring a cloth and a bucket.");
+  await admin.getByRole("button", { name: "Publish" }).click();
+  await expect(admin).toHaveURL(/\/admin\/announcements$/);
+  const more = section.getByRole("link", { name: "View more announcements" });
+  await gotoFresh(page, "/", () => expect(more).toBeVisible({ timeout: 1000 }));
+  await expect(section.getByRole("listitem")).toHaveCount(2);
+  await expect(section).toContainText("Church cleaning on Friday");
+  await expect(section).not.toContainText("Youth day");
+  await more.click();
+  await expect(page.getByRole("heading", { level: 1, name: "Announcements" })).toBeVisible();
 });
 
 test("journey 2: a weekly service feeds the next service card, the schedule and the calendar file", async ({ page }) => {
@@ -138,6 +169,9 @@ test("journey 2: a weekly service feeds the next service card, the schedule and 
   const card = page.getByTestId("next-service");
   await expect(card.getByRole("link", { name: "Divine service" })).toBeVisible();
   await expect(card).toContainText("UNZANAC church");
+  await expect(card.getByRole("link", { name: "Directions" })).toBeVisible();
+  // The only event this week is that service, which already has its card.
+  await expect(page.getByRole("heading", { name: "This week" })).toHaveCount(0);
   const weekday = new Intl.DateTimeFormat("en-ZM", { weekday: "long", timeZone: "Africa/Lusaka" }).format(start);
   await expect(page.getByRole("region", { name: "Regular schedule" })).toContainText(`Every ${weekday}`);
 
@@ -265,7 +299,8 @@ test("an announcement's optional photo: added to a draft, shown once published, 
   await admin.getByRole("button", { name: "Save draft and add a photo" }).click();
   await expect(admin).toHaveURL(/\/admin\/announcements\/[a-z0-9]+#photo$/);
   await admin.getByLabel("Description", { exact: true }).fill("The choir after the concert");
-  await admin.getByLabel("New photo", { exact: true }).setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: PNG });
+  const poster = await sharp({ create: { width: 300, height: 450, channels: 3, background: "#2f6fa8" } }).png().toBuffer();
+  await admin.getByLabel("New photo", { exact: true }).setInputFiles({ name: "poster.png", mimeType: "image/png", buffer: poster });
   await admin.getByRole("button", { name: "Upload photo" }).click();
   await expect(admin.getByRole("status").filter({ hasText: "Photo saved." })).toBeVisible();
   await expectNoAxeViolations(admin);
@@ -277,7 +312,13 @@ test("an announcement's optional photo: added to a draft, shown once published, 
   await expectNoAxeViolations(page);
   await page.getByRole("link", { name: "Choir concert photos", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Choir concert photos" })).toBeVisible();
-  await expect(page.getByRole("article").locator('img[alt="The choir after the concert"]')).toBeVisible();
+  const picture = page.getByRole("article").locator('img[alt="The choir after the concert"]');
+  await expect(picture).toBeVisible();
+  await expect(picture).toHaveJSProperty("complete", true);
+  // An upright poster is shown whole: same shape as the upload, in the file and on the page.
+  const shape = await picture.evaluate((img: HTMLImageElement) => [img.naturalHeight / img.naturalWidth, img.clientHeight / img.clientWidth]);
+  expect(shape[0]).toBeCloseTo(1.5, 1);
+  expect(shape[1]).toBeCloseTo(1.5, 1);
 
   await admin.getByRole("button", { name: "Delete photo" }).click();
   await expect(admin.getByText("No photo. The site shows an icon")).toBeVisible();
@@ -309,6 +350,60 @@ test("a committee's photo: uploaded in admin, shown on its card and page, then d
   await admin.getByRole("button", { name: "Delete photo" }).click();
   await expect(admin.getByText("No photo yet.")).toBeVisible();
   await gotoFresh(page, "/committees", () => expect(photo).toHaveCount(0, { timeout: 1000 }));
+});
+
+test("About page: story, ministers and youth leaders are added in admin; a portrait can be uploaded and people removed", async ({ page }) => {
+  test.setTimeout(60_000);
+  // Nobody added yet: the Rector from the home page welcome, and no youth or story section.
+  await page.goto("/about");
+  const ministers = page.getByRole("region", { name: "Our ministers" });
+  await expect(ministers.getByRole("heading", { name: "Shephard Liswaniso" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Youth leadership" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Our story" })).toHaveCount(0);
+
+  const add = async (name: string, role: string, team: string) => {
+    await admin.goto("/admin/leadership/new");
+    await admin.getByLabel("Name").fill(name);
+    await admin.getByLabel("Role").fill(role);
+    await admin.getByLabel("Section").selectOption(team);
+    await admin.getByRole("button", { name: "Save and add a photo" }).click();
+    await expect(admin.getByRole("heading", { level: 1, name })).toBeVisible();
+  };
+  await add("Shephard Liswaniso", "Rector", "MINISTERS");
+  await add("Test Chairperson", "Chairperson", "YOUTH");
+  await add("Test Assistant", "Assistant Rector", "MINISTERS");
+  await admin.getByLabel("New photo", { exact: true }).setInputFiles({ name: "portrait.png", mimeType: "image/png", buffer: PNG });
+  await admin.getByRole("button", { name: "Upload photo" }).click();
+  await expect(admin.getByRole("status").filter({ hasText: "Photo saved." })).toBeVisible();
+  await expectNoAxeViolations(admin);
+
+  await admin.goto("/admin/content");
+  const story = admin.getByRole("region", { name: "\"Our story\" on the About page" });
+  await story.getByLabel("Year or date").first().fill("2015");
+  await story.getByRole("button", { name: "Save" }).click();
+  await expect(alertMessage(admin)).toBeVisible(); // a date without its sentence
+  await story.getByLabel("What happened (one sentence)").first().fill("A test moment.");
+  await story.getByRole("button", { name: "Save" }).click();
+  await expect(story.getByRole("status")).toBeVisible();
+
+  const portrait = page.getByRole("img", { name: "Portrait of Test Assistant" });
+  await gotoFresh(page, "/about", async () => {
+    await expect(portrait).toBeAttached({ timeout: 1000 });
+    await expect(page.getByRole("region", { name: "Our story" })).toContainText("A test moment.", { timeout: 1000 });
+  });
+  await expect(ministers.getByRole("heading", { level: 3 })).toHaveText(["Shephard Liswaniso", "Test Assistant"]);
+  await expect(page.getByRole("region", { name: "Youth leadership" })).toContainText("Test Chairperson");
+  await portrait.scrollIntoViewIfNeeded();
+  await expect(page.locator('img[alt="Portrait of Test Assistant"]')).toHaveJSProperty("complete", true);
+  expect(await page.locator('img[alt="Portrait of Test Assistant"]').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await expectNoAxeViolations(page);
+
+  await admin.goto("/admin/leadership");
+  await admin.getByRole("link", { name: "Test Chairperson" }).click();
+  await admin.getByRole("button", { name: "Delete Test Chairperson" }).click();
+  await expect(admin).toHaveURL(/\/admin\/leadership$/);
+  await gotoFresh(page, "/about", () => expect(page.getByRole("heading", { name: "Youth leadership" })).toHaveCount(0, { timeout: 1000 }));
 });
 
 test("every public page is accessible and fits a 360px screen", async ({ page }) => {

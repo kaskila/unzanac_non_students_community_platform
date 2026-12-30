@@ -58,7 +58,8 @@ model Announcement {
   committeeId  String?
   committee    Committee?           @relation(fields: [committeeId], references: [id], onDelete: SetNull)
   pinned       Boolean              @default(false)
-  photoVersion String? // optional photo, stored like a committee's
+  photoVersion String? // optional photo, stored like a committee's but never cropped
+  photoAspect  Float? // height / width; null for photos from before 29 Dec 2026, cropped to a banner
   photoAlt     String?
   status       ContentStatus        @default(DRAFT)
   publishAt    DateTime?            @db.Timestamptz(3) // set on publish; a future value means scheduled
@@ -362,6 +363,7 @@ enum UploadKind {
   HERO // a home page photo; targetId = HeroSlide.id
   COMMITTEE // a committee's photo; targetId = Committee.id
   ANNOUNCEMENT // an announcement's photo; targetId = Announcement.id
+  LEADER // a leader's portrait; targetId = Leader.id
 }
 
 // Pending direct uploads: the presigned URL was issued but the upload isn't confirmed yet.
@@ -379,13 +381,40 @@ model PendingUpload {
 
 // ── Home page photos (landing redesign) ──
 
+// Which page's slider shows a photo
+enum SlidePlace {
+  HOME
+  ABOUT
+}
+
 model HeroSlide {
-  id          String   @id @default(cuid())
+  id          String     @id @default(cuid())
+  place       SlidePlace @default(HOME)
   alt         String // describes the photo for screen readers; required
-  sortOrder   Int      @default(0)
-  active      Boolean  @default(true)
+  sortOrder   Int        @default(0)
+  active      Boolean    @default(true)
   version     String? // set once resized variants exist: hero/<id>/<version>-<width>.webp
   createdById String
-  createdAt   DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+  createdAt   DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @db.Timestamptz(3)
+}
+
+// ── About page: ministers and youth leaders (names, roles and photos only) ──
+
+enum LeaderTeam {
+  MINISTERS
+  YOUTH
+}
+
+model Leader {
+  id           String     @id @default(cuid())
+  team         LeaderTeam
+  name         String
+  role         String // "Rector", "Priest", "Chairperson", …
+  message      String? // short greeting, shown for the first minister
+  photoVersion String? // set once resized copies exist: hero/<id>/<version>-<width>.webp (src/lib/leaders.ts)
+  sortOrder    Int        @default(0)
+  isPublic     Boolean    @default(true)
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @db.Timestamptz(3)
 }

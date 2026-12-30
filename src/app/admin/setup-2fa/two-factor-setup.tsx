@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import QRCode from "qrcode";
+import { AuthSubmit } from "@/components/admin/auth-fields";
+import { PasswordField } from "@/components/admin/password-field";
 import { ui } from "@/components/admin/ui";
 import { authClient } from "@/lib/auth-client";
 
@@ -56,22 +58,8 @@ export function TwoFactorSetup() {
             {error}
           </p>
         )}
-        <div>
-          <label htmlFor="password" className={ui.label}>
-            {t("password")}
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            className={ui.input}
-          />
-        </div>
-        <button type="submit" disabled={pending} className={`${ui.primary} w-full`}>
-          {t("start")}
-        </button>
+        <PasswordField name="password" label={t("password")} autoComplete="current-password" />
+        <AuthSubmit pending={pending}>{t("start")}</AuthSubmit>
       </form>
     );
   }
@@ -105,11 +93,17 @@ export function TwoFactorSetup() {
         <label htmlFor="code" className={ui.label}>
           {t("code")}
         </label>
-        <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" required className={ui.input} />
+        <input
+          id="code"
+          name="code"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          maxLength={7}
+          required
+          className={`${ui.input} mt-2 min-h-14 text-center focus-visible:shadow-[0_0_0_7px_var(--color-azure-100)] font-mono text-2xl font-semibold tracking-[0.35em]`}
+        />
       </div>
-      <button type="submit" disabled={pending} className={`${ui.primary} w-full`}>
-        {t("finish")}
-      </button>
+      <AuthSubmit pending={pending}>{t("finish")}</AuthSubmit>
     </form>
   );
 }

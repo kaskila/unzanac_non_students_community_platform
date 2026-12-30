@@ -67,7 +67,12 @@ async function Announcement({ params }: Pick<Props, "params">) {
           </span>
         }
       />
-      {photo && <NearPicture {...photo} sizes="(min-width: 768px) 736px, 100vw" className="mb-6 w-full overflow-hidden rounded-xl bg-azure-100" />}
+      {photo && (
+        // The whole picture; tall posters stay under 45rem high on a computer.
+        <div className="mb-6" style={{ maxWidth: `${((45 * photo.width) / photo.height).toFixed(2)}rem` }}>
+          <NearPicture {...photo} sizes="(min-width: 768px) 736px, 100vw" className="w-full overflow-hidden rounded-xl bg-azure-100" />
+        </div>
+      )}
       <Prose source={announcement.body} />
       <p className="mt-6">
         <ShareOnWhatsApp button title={announcement.title} text={shareText({ title: announcement.title, body: announcement.body, url })} />

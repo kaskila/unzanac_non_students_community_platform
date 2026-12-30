@@ -37,3 +37,23 @@ export function toLocalInput(date: Date | null | undefined): string {
 export function localDateKey(date: Date): string {
   return toWallClock(date).toISOString().slice(0, 10);
 }
+
+export type DayPart = "morning" | "afternoon" | "evening";
+
+/** Which greeting fits `now` in Lusaka. */
+export function dayPart(now: Date): DayPart {
+  const hour = toWallClock(now).getUTCHours();
+  return hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
+}
+
+/**
+ * How to say when something ends. Midnight belongs to the day before it: "30 Dec, 12:00 am" is
+ * easily read as the end of the 30th, so it becomes "tonight" or the end of the 29th (`day`).
+ */
+export function endPhrase(end: Date, now: Date): { when: "tonight" | "today" | "endOf" | "on"; day: Date } {
+  const wall = toWallClock(end);
+  const midnight = wall.getUTCHours() === 0 && wall.getUTCMinutes() === 0;
+  const day = midnight ? new Date(end.getTime() - 60_000) : end;
+  const isToday = localDateKey(day) === localDateKey(now);
+  return { when: midnight ? (isToday ? "tonight" : "endOf") : isToday ? "today" : "on", day };
+}

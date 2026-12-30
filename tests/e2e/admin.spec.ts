@@ -9,9 +9,20 @@ const EDITOR = { email: "editor@example.org", name: "Test Editor", password: "ed
 test.describe.configure({ mode: "serial" });
 
 test("visitors without a session are sent to the admin sign-in", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); // no fade-in, so contrast is measured on the finished page
   await page.goto("/admin/users");
   await expect(page).toHaveURL(/\/admin\/login$/);
-  await expect(page.getByRole("heading", { name: "Admin sign in" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Good (morning|afternoon|evening)$/ })).toBeVisible();
+
+  // "Show password" reveals what was typed; "Forgot your password?" says who can help.
+  const password = page.getByLabel("Password", { exact: true });
+  await password.fill("typed-on-a-phone");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(password).toHaveValue("typed-on-a-phone");
+  await page.getByText("Forgot your password?").click();
+  await expect(page.getByText("Ask an owner for a reset link.")).toBeVisible();
+
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(results.violations).toEqual([]);
 });
@@ -23,7 +34,7 @@ test("an invite link works once and unknown links are rejected", async ({ page }
 
 test("owner and editor: invite, two-step sign-in, roles and deactivation", async ({ browser }) => {
   // A long flow (two invites, two 2FA enrolments, three sign-ins); allow for a busy CI machine.
-  test.setTimeout(60_000);
+  test.setTimeout(120_000);
   const ownerPage = await (await browser.newContext()).newPage();
   const editorPage = await (await browser.newContext()).newPage();
   let ownerKey = "";
@@ -40,11 +51,12 @@ test("owner and editor: invite, two-step sign-in, roles and deactivation", async
 
     await signIn(ownerPage, OWNER.email, OWNER.password);
     ownerKey = await enrolTwoFactor(ownerPage, OWNER.password);
-    await expect(ownerPage.getByRole("heading", { name: `Welcome, ${OWNER.name}` })).toBeVisible();
+    await expect(ownerPage.getByRole("heading", { name: `, ${OWNER.name}` })).toBeVisible();
   });
 
   let editorLink = "";
   await test.step("owner creates an editor invite", async () => {
+    await ownerPage.getByRole("button", { name: "Menu", exact: true }).click();
     await ownerPage.getByRole("link", { name: "Admin users" }).click();
     const inviteForm = ownerPage.getByRole("region", { name: "Invite an admin" });
     await inviteForm.getByLabel("Email", { exact: true }).fill(EDITOR.email);
@@ -65,8 +77,9 @@ test("owner and editor: invite, two-step sign-in, roles and deactivation", async
     await acceptInvite(editorPage, editorLink, EDITOR.name, EDITOR.password);
     await signIn(editorPage, EDITOR.email, EDITOR.password);
     await enrolTwoFactor(editorPage, EDITOR.password);
-    await expect(editorPage.getByRole("heading", { name: `Welcome, ${EDITOR.name}` })).toBeVisible();
+    await expect(editorPage.getByRole("heading", { name: `, ${EDITOR.name}` })).toBeVisible();
 
+    await editorPage.getByRole("button", { name: "Menu", exact: true }).click();
     const nav = editorPage.getByRole("navigation", { name: "Admin menu" });
     await expect(nav.getByRole("link", { name: "Dashboard" })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Register" })).toHaveCount(0);
@@ -107,7 +120,7 @@ test("owner and editor: invite, two-step sign-in, roles and deactivation", async
 
     await page.getByLabel("6-digit code").fill(totp(ownerKey));
     await page.getByRole("button", { name: "Verify" }).click();
-    await expect(page.getByRole("heading", { name: `Welcome, ${OWNER.name}` })).toBeVisible();
+    await expect(page.getByRole("heading", { name: `, ${OWNER.name}` })).toBeVisible();
   });
 });
 

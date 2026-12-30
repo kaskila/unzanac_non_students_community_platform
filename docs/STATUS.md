@@ -1,7 +1,7 @@
 # Project status
 
-**Updated:** 28 Dec 2026
-**Current branch:** `announcements-page` (from `main`)
+**Updated:** 29 Dec 2026
+**Current branch:** `announcement-full-photos` (from `about-page`)
 
 ## Done
 
@@ -21,7 +21,7 @@
 
 ### M2 summary
 - Admin: **announcements** (draft, publish, schedule, expiry, pin, category, committee, archive, WhatsApp text to copy), **events** (one-off or repeating weekly / fortnightly / monthly by date / monthly by weekday / last weekday, optional last date; cancel or move a single date with a note), **committees** (create, edit, order, hide), **site content** (home welcome, location, visit page, contacts, social links, verse of the week, versioned privacy notice), dashboard with "nothing posted for 7 days" warning.
-- Public: home page with next service card, announcements (pinned first + latest 3), this week, regular schedule, committees, contacts, verse; `/announcements`, `/events` (list grouped by day), `/events/[slug]` + `/ics`, `/committees`, `/visit`, `/privacy`.
+- Public: home page with next service card, announcements, this week, regular schedule, committees, contacts, verse; `/announcements`, `/events` (list grouped by day), `/events/[slug]` + `/ics`, `/committees`, `/visit`, `/privacy`.
 - Public pages are prerendered and cached for 5 minutes (`cacheLife("public")`); admin saves call `updateTag()` so changes appear at once. Reads live in `src/server/public.ts`, writes in `src/server/services/*`.
 - Internal public links use `NavLink` (`next/link` with prefetch off) so visitors don't download pages they never open.
 
@@ -60,7 +60,27 @@
 ### Announcements page design (28 Dec 2026)
 - `/announcements`: "Pinned" and "Latest" sections; each card has an icon for its category, is tappable all over, and keeps its own "Share on WhatsApp" link. A "Stay in touch" panel links to the congregation's WhatsApp group (Site content → Social links; hidden when empty).
 - Each announcement's page has the icon, a share button and up to three more announcements.
-- Photos are optional: "Save draft and add a photo" on a new announcement, or the Photo section when editing one. Same checks, sizes and storage as committee photos (migration `20261229090000_announcement_photos`). The home page stays text-only to keep its data budget.
+- Photos are optional: "Save draft and add a photo" on a new announcement, or the Photo section when editing one. Same checks, sizes and storage as committee photos (migration `20261229090000_announcement_photos`). The whole picture is kept, never cropped, so posters can be read (`photoAspect`, migration `20261229170000_announcement_photo_aspect`); photos uploaded before that were cropped and need uploading again. The home page stays text-only to keep its data budget.
+
+### Home page redesign
+- Announcements and "This week" appear only when there is something to show. Announcements: two at most (pinned first), with "View more announcements" when there are more.
+- "This week" leaves out the date already shown in the next service card. The card and the list share a calendar block (`src/components/public/date-block.tsx`); the card has Directions and Add to calendar buttons.
+- Committees: the first two on phones, three on a computer (order set in Admin → Committees), with "View more committees". With no photo they show a small icon beside the name.
+- Sections use the full page width on a computer, with "View more" beside the heading (below the cards on phones). "Watch and listen" is a dark band; "New here?" closes the page, with Plan your visit and Directions.
+
+### About page
+- `/about`: photo slider, intro, "Our story" (timeline), "How we run", ministers (the first one large, with an optional greeting), youth leadership, and the closing visit panel. Parts without content are left out.
+- Admin → Leadership: people with a name, role, section (ministers or youth), order and portrait (4:5, resized to 240/480/720 px). Names, roles and photos only: no contact details. Until ministers are added, the page shows the Rector from the home page welcome. While nobody in a section has a photo, their cards are short rows with initials.
+- Admin → About photos: the slider's own photos (`HeroSlide.place`); the built-in ones show until some are added. The story and "How we run" are under Site content.
+- Migration `20261229140000_about_page`.
+- Still needed: the congregation's history, "How we run" text, names and roles of ministers and youth leaders, portraits (with their consent; a parent's for anyone under 18).
+
+### Admin layout
+- A side menu on computers (grouped, with icons; who is signed in and Sign out stay at the bottom) and a Menu button on phones, replacing the row of tabs that scrolled sideways (`admin-menu.tsx`). Pages sit on the light grey background; forms and lists are white cards (`ui.form`, `ui.card`).
+- **Colours follow the public site:** brand Azure behind the admin name and the dashboard welcome (large white text only), `azure-700` buttons, `azure-100` icon tiles, white cards on light grey. Page titles are `azure-700`, because `azure-500` fails contrast on grey.
+- **Font:** Plus Jakarta Sans for admin headings and large numbers (27 KB, `next/font`, admin layout only). Public pages still download no fonts.
+- **Dashboard** (`src/server/services/dashboard.ts`): next service, four counts, "Needs your attention" (ending soon, quiet, no dates or service, drafts, no Rector, committees without photos), what is on the website, what is coming up, and recent changes (audit log, owners only). New audit actions need a sentence under `Admin.dashboard.activity.actions`.
+- **Sign-in screens** (`auth-card.tsx`: sign in, code, two-step setup, invite): the congregation photo beside the form on computers and above it on phones, "Show password" (`password-field.tsx`), and a "Forgot your password?" note that points to an owner. The photo is not cropped at the sides, because people stand up to both edges; `npm run hero` makes its sizes. Behind the form, pale blue waves (`Waves`, SVG) echo the water in the church emblem. The greeting follows Lusaka time.
 
 ## Decisions made
 

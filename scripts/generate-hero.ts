@@ -1,9 +1,10 @@
 // Builds the home page's built-in images (run `npm run hero` after replacing one):
 //   assets/hero-photos/<name>.jpg → public/hero/<name>-<width>.webp   (slider banners, DEFAULT_HERO_PHOTOS)
+//   assets/hero-photos/1-congregation-steps.jpg → public/hero/sign-in-<width>.webp   (admin sign-in, not cropped)
 //   assets/people/rector.png      → public/hero/rector-<width>.webp   (welcome section, transparent background)
 import { mkdir, stat } from "node:fs/promises";
 import sharp, { type Sharp } from "sharp";
-import { DEFAULT_HERO_PHOTOS, HERO_ASPECT, HERO_AVIF_QUALITY, HERO_QUALITY, HERO_WIDTHS, RECTOR_WIDTHS } from "../src/lib/hero";
+import { DEFAULT_HERO_PHOTOS, HERO_ASPECT, HERO_AVIF_QUALITY, HERO_QUALITY, HERO_WIDTHS, RECTOR_WIDTHS, SIGN_IN_PHOTO } from "../src/lib/hero";
 
 async function main() {
   await mkdir("public/hero", { recursive: true });
@@ -31,6 +32,20 @@ async function main() {
   }
 }
 
+/** The photo beside the admin sign-in form, whole. */
+async function signIn() {
+  for (const w of HERO_WIDTHS) {
+    const photo = () => sharp(`assets/hero-photos/${SIGN_IN_PHOTO.source}.jpg`).rotate().resize({ width: w });
+    for (const [out, write] of [
+      [`public/hero/${SIGN_IN_PHOTO.name}-${w}.webp`, photo().webp({ quality: HERO_QUALITY })],
+      [`public/hero/${SIGN_IN_PHOTO.name}-${w}.avif`, photo().avif({ quality: HERO_AVIF_QUALITY, effort: 6 })],
+    ] as const) {
+      await write.toFile(out);
+      console.log(`${out}  ${Math.round((await stat(out)).size / 1024)} KB`);
+    }
+  }
+}
+
 /** The Rector's cut-out portrait for the welcome section: keeps transparency, no cropping. */
 async function rector() {
   for (const w of RECTOR_WIDTHS) {
@@ -46,6 +61,7 @@ async function rector() {
 }
 
 main()
+  .then(signIn)
   .then(rector)
   .catch((error) => {
   console.error(error);

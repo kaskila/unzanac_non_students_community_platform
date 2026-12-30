@@ -6,23 +6,26 @@ import { AdminNav } from "./admin-nav";
 export default async function ProtectedLayout({ children }: LayoutProps<"/admin">) {
   const t = await getTranslations("Admin");
   return (
-    <>
-      <header className="border-b border-line bg-white shadow-sm">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-4 pt-2">
-          <Link href="/admin" className="flex min-h-11 items-center gap-2 text-lg font-bold text-azure-900 no-underline">
+    <div className="flex flex-1 flex-col bg-paper lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+      {/* A side column on computers (stays in view while the page scrolls), a top bar on phones. Same colours as the
+          public site: white on brand Azure for the name (large text only: 18.7px bold or more), white behind the links. */}
+      <header className="bg-azure-500 lg:sticky lg:top-0 lg:h-dvh lg:border-r lg:border-line lg:bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 px-4 py-2 lg:h-full lg:flex-col lg:flex-nowrap lg:items-stretch lg:justify-start lg:p-0">
+          <Link href="/admin" className="flex min-h-11 items-center gap-2.5 font-heading text-xl font-bold text-white no-underline focus-visible:outline-white lg:bg-azure-500 lg:px-5 lg:py-2 lg:focus-visible:-outline-offset-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/emblem-80.webp" width={32} height={32} alt="" className="rounded" />
+            <img src="/brand/emblem-80.webp" width={36} height={36} alt="" className="rounded ring-1 ring-white" />
             {t("title")}
           </Link>
-          {/* Fallback keeps the header's height while the signed-in admin is checked. */}
-          <Suspense fallback={<div className="h-11 basis-full" />}>
+          <Suspense fallback={null}>
             <AdminNav />
           </Suspense>
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
-        <Suspense fallback={<p>{t("loading")}</p>}>{children}</Suspense>
+      <main id="main" className="min-w-0 flex-1 px-4 py-6 lg:px-10 lg:py-8">
+        <div className="mx-auto max-w-6xl">
+          <Suspense fallback={<p>{t("loading")}</p>}>{children}</Suspense>
+        </div>
       </main>
-    </>
+    </div>
   );
 }

@@ -48,15 +48,21 @@ const DEFAULT_ICON = (
   </>
 );
 
+export function CommitteeIcon({ slug, className }: { slug: string; className: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className={`fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] ${className}`}>
+      {ICONS[slug] ?? DEFAULT_ICON}
+    </svg>
+  );
+}
+
 /** The committee's banner: its photo, or an Azure panel with an icon until an admin adds one. */
 export function CommitteePhoto({ committee, sizes, className = "" }: { committee: CommitteePhotoSource; sizes: string; className?: string }) {
   const photo = committeePhoto(committee);
   if (photo) return <NearPicture {...photo} sizes={sizes} className={`w-full bg-azure-100 ${className}`} />;
   return (
     <div className={`flex aspect-[16/7] w-full items-center justify-center bg-azure-100 text-azure-700 ${className}`}>
-      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-14 fill-none stroke-current stroke-[1.25] [stroke-linecap:round] [stroke-linejoin:round]">
-        {ICONS[committee.slug] ?? DEFAULT_ICON}
-      </svg>
+      <CommitteeIcon slug={committee.slug} className="size-14 stroke-[1.25]" />
     </div>
   );
 }

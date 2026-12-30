@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { authInput, AuthSubmit, FieldIcon } from "@/components/admin/auth-fields";
+import { PasswordField } from "@/components/admin/password-field";
 import { ui } from "@/components/admin/ui";
 import { authClient } from "@/lib/auth-client";
 
@@ -47,6 +49,7 @@ export function LoginForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
+      <p className="text-center text-muted">{t("intro")}</p>
       {ready && !error && (
         <p role="status" className={ui.success}>
           {t("accountReady")}
@@ -61,24 +64,21 @@ export function LoginForm() {
         <label htmlFor="email" className={ui.label}>
           {t("email")}
         </label>
-        <input id="email" name="email" type="email" autoComplete="username" required className={ui.input} />
+        <div className="relative">
+          <input id="email" name="email" type="email" autoComplete="username" required className={authInput} />
+          <FieldIcon>
+            <path d="M3 5.5h18v13H3zM3.5 6l8.5 7 8.5-7" />
+          </FieldIcon>
+        </div>
       </div>
-      <div>
-        <label htmlFor="password" className={ui.label}>
-          {t("password")}
-        </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          className={ui.input}
-        />
-      </div>
-      <button type="submit" disabled={pending} className={`${ui.primary} w-full`}>
-        {pending ? t("working") : t("submit")}
-      </button>
+      <PasswordField name="password" label={t("password")} autoComplete="current-password" />
+      <AuthSubmit pending={pending}>{pending ? t("working") : t("submit")}</AuthSubmit>
+      <details className="text-center">
+        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center font-semibold text-azure-700 underline underline-offset-2 [&::-webkit-details-marker]:hidden">
+          {t("forgot")}
+        </summary>
+        <p className="rounded-lg bg-azure-100 p-3 text-left">{t("forgotHelp")}</p>
+      </details>
     </form>
   );
 }

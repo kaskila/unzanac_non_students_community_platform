@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { ActionForm, SubmitButton } from "@/components/admin/action-form";
 import { CheckboxField, SelectField, TextArea, TextField } from "@/components/admin/fields";
+import { ui } from "@/components/admin/ui";
 import { toLocalInput } from "@/lib/dates";
 import type { Announcement } from "@/generated/prisma/client";
 import { ANNOUNCEMENT_CATEGORIES } from "@/server/services/announcements";
@@ -19,7 +20,7 @@ export async function AnnouncementForm({
   const status = announcement?.status ?? null;
 
   return (
-    <ActionForm action={action}>
+    <ActionForm action={action} className={ui.form}>
       <TextField name="title" label={t("fields.title")} required maxLength={120} defaultValue={announcement?.title} />
       <TextArea
         name="body"
