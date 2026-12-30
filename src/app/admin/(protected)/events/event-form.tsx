@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { ActionForm, SubmitButton } from "@/components/admin/action-form";
 import { CheckboxField, SelectField, TextArea, TextField } from "@/components/admin/fields";
+import { ui } from "@/components/admin/ui";
 import { localDateKey, toLocalInput } from "@/lib/dates";
 import { parseRRule, RECURRENCE_CHOICES, recurrenceChoice } from "@/lib/recurrence";
 import type { Event } from "@/generated/prisma/client";
@@ -21,7 +22,7 @@ export async function EventForm({
   const until = parseRRule(event?.rrule)?.until;
 
   return (
-    <ActionForm action={action}>
+    <ActionForm action={action} className={ui.form}>
       <TextField name="title" label={t("fields.title")} required maxLength={120} defaultValue={event?.title} />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField

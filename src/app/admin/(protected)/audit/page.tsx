@@ -19,7 +19,7 @@ export default async function AuditPage() {
       {entries.length === 0 ? (
         <p>{t("empty")}</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-line">
+        <div role="region" aria-label={t("title")} tabIndex={0} className="overflow-x-auto rounded-xl border border-line bg-white shadow-sm">
           <table className="w-full text-left text-sm">
             <thead className="bg-azure-50">
               <tr>

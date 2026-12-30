@@ -40,11 +40,12 @@ test("owner and editor: invite, two-step sign-in, roles and deactivation", async
 
     await signIn(ownerPage, OWNER.email, OWNER.password);
     ownerKey = await enrolTwoFactor(ownerPage, OWNER.password);
-    await expect(ownerPage.getByRole("heading", { name: `Welcome, ${OWNER.name}` })).toBeVisible();
+    await expect(ownerPage.getByRole("heading", { name: `, ${OWNER.name}` })).toBeVisible();
   });
 
   let editorLink = "";
   await test.step("owner creates an editor invite", async () => {
+    await ownerPage.getByRole("button", { name: "Menu", exact: true }).click();
     await ownerPage.getByRole("link", { name: "Admin users" }).click();
     const inviteForm = ownerPage.getByRole("region", { name: "Invite an admin" });
     await inviteForm.getByLabel("Email", { exact: true }).fill(EDITOR.email);
@@ -65,8 +66,9 @@ test("owner and editor: invite, two-step sign-in, roles and deactivation", async
     await acceptInvite(editorPage, editorLink, EDITOR.name, EDITOR.password);
     await signIn(editorPage, EDITOR.email, EDITOR.password);
     await enrolTwoFactor(editorPage, EDITOR.password);
-    await expect(editorPage.getByRole("heading", { name: `Welcome, ${EDITOR.name}` })).toBeVisible();
+    await expect(editorPage.getByRole("heading", { name: `, ${EDITOR.name}` })).toBeVisible();
 
+    await editorPage.getByRole("button", { name: "Menu", exact: true }).click();
     const nav = editorPage.getByRole("navigation", { name: "Admin menu" });
     await expect(nav.getByRole("link", { name: "Dashboard" })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Register" })).toHaveCount(0);
@@ -107,7 +109,7 @@ test("owner and editor: invite, two-step sign-in, roles and deactivation", async
 
     await page.getByLabel("6-digit code").fill(totp(ownerKey));
     await page.getByRole("button", { name: "Verify" }).click();
-    await expect(page.getByRole("heading", { name: `Welcome, ${OWNER.name}` })).toBeVisible();
+    await expect(page.getByRole("heading", { name: `, ${OWNER.name}` })).toBeVisible();
   });
 });
 

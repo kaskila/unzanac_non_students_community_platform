@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { ActionForm, SubmitButton } from "@/components/admin/action-form";
 import { CheckboxField, TextArea, TextField } from "@/components/admin/fields";
+import { ui } from "@/components/admin/ui";
 import type { Committee } from "@/generated/prisma/client";
 import { saveCommitteeAction } from "./actions";
 
@@ -8,7 +9,7 @@ export async function CommitteeForm({ committee, nextSortOrder = 0 }: { committe
   const t = await getTranslations("Admin.committees");
   const action = saveCommitteeAction.bind(null, committee?.id ?? null);
   return (
-    <ActionForm action={action}>
+    <ActionForm action={action} className={ui.form}>
       <TextField name="name" label={t("fields.name")} required maxLength={80} defaultValue={committee?.name} />
       {!committee && <TextField name="slug" label={t("fields.slug")} hint={t("fields.slugHint")} maxLength={60} />}
       <TextArea name="description" label={t("fields.description")} hint={t("fields.descriptionHint")} rows={4} maxLength={1000} defaultValue={committee?.description} />

@@ -22,9 +22,14 @@
   --color-warning: #8a5300;
   --color-danger: #b42318;
 
-  /* System fonts only: no font downloads on mobile data. */
+  /* System fonts only on public pages: no font downloads on mobile data. */
   --font-sans:
     system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Admin headings (src/app/admin/layout.tsx loads the font). Public pages never use or download it. */
+@theme inline {
+  --font-heading: var(--font-jakarta), system-ui, sans-serif;
 }
 
 @layer base {

@@ -76,6 +76,7 @@
     },
     "nav": {
       "label": "Admin menu",
+      "menu": "Menu",
       "dashboard": "Dashboard",
       "register": "Register",
       "users": "Admin users",
@@ -155,14 +156,133 @@
       }
     },
     "dashboard": {
-      "welcome": "Welcome, {name}",
-      "role": "You're signed in as {role}.",
-      "quiet": "Nothing has been posted for {days} days. A short announcement keeps the site useful.",
+      "welcome": "Good {part, select, morning {morning} afternoon {afternoon} other {evening}}, {name}",
       "newAnnouncement": "New announcement",
       "newEvent": "New event",
-      "live": "Live announcements",
-      "drafts": "Drafts",
-      "expiring": "Expiring in the next 3 days"
+      "nextService": "Next service",
+      "stats": {
+        "label": "On the website",
+        "announcements": "Live announcements",
+        "dates": "Dates in the next 30 days",
+        "committees": "Committees",
+        "videos": "Videos"
+      },
+      "attention": {
+        "title": "Needs your attention",
+        "none": "Nothing needs your attention. The website is up to date.",
+        "expiring": "“{title}” comes off the website {when, select, tonight {tonight at midnight} today {today at {time}} endOf {at the end of {day}} other {on {day} at {time}}}.",
+        "extend": "Extend",
+        "extendLabel": "Extend “{title}”",
+        "quiet": "Nothing has been posted for {days} days. A short announcement keeps the site useful.",
+        "quietAction": "Post one",
+        "noDates": "No services or events are coming up on the website.",
+        "noService": "No service times are listed, so the home page can't show the next service.",
+        "addEvent": "Add event",
+        "drafts": "{count, plural, one {# announcement is} other {# announcements are}} saved as a draft.",
+        "review": "Review",
+        "noRector": "The Rector isn't on the About page yet.",
+        "addLeader": "Add Rector",
+        "committeePhotos": "{count, plural, one {# committee has} other {# committees have}} no photo.",
+        "addPhotos": "Add photos"
+      },
+      "live": {
+        "title": "On the website now",
+        "none": "No announcements are on the website.",
+        "all": "All announcements",
+        "until": "Until {date}",
+        "noEnd": "No end date"
+      },
+      "coming": {
+        "title": "Coming up",
+        "none": "Nothing is coming up yet.",
+        "all": "All events",
+        "cancelled": "Cancelled"
+      },
+      "activity": {
+        "title": "Recent activity",
+        "none": "Nothing has been changed yet.",
+        "all": "Full audit log",
+        "line": "<who>{name}</who> {what}",
+        "system": "The system",
+        "unknown": "made a change ({action})",
+        "actions": {
+          "announcement": {
+            "create": "added an announcement",
+            "update": "edited an announcement",
+            "publish": "published an announcement",
+            "unpublish": "took an announcement off the website",
+            "archive": "archived an announcement",
+            "photo": "changed the photo of an announcement",
+            "photo_delete": "removed the photo of an announcement"
+          },
+          "event": {
+            "create": "added an event",
+            "update": "edited an event",
+            "publish": "published an event",
+            "unpublish": "took an event off the website",
+            "archive": "archived an event",
+            "cancel_date": "cancelled one date of an event",
+            "move_date": "moved one date of an event",
+            "restore_date": "restored one date of an event"
+          },
+          "video": {
+            "create": "added a video",
+            "update": "edited a video",
+            "publish": "published a video",
+            "unpublish": "took a video off the website",
+            "archive": "archived a video",
+            "import": "checked YouTube for new videos"
+          },
+          "material": {
+            "create": "added a resource",
+            "update": "edited a resource",
+            "publish": "published a resource",
+            "unpublish": "took a resource off the website",
+            "archive": "archived a resource",
+            "restore": "restored a resource",
+            "delete": "deleted a resource",
+            "upload": "uploaded a file to a resource",
+            "upload_rejected": "had an uploaded file refused"
+          },
+          "committee": {
+            "create": "added a committee",
+            "update": "edited a committee",
+            "photo": "changed the photo of a committee",
+            "photo_delete": "removed the photo of a committee"
+          },
+          "leader": {
+            "create": "added a leader",
+            "update": "edited a leader",
+            "delete": "deleted a leader",
+            "photo": "changed the photo of a leader",
+            "photo_delete": "removed the photo of a leader"
+          },
+          "hero": {
+            "upload": "added a slider photo",
+            "update": "edited a slider photo",
+            "delete": "deleted a slider photo"
+          },
+          "site": {
+            "update": "edited the site content"
+          },
+          "privacy": {
+            "publish": "published a privacy notice"
+          },
+          "admin": {
+            "invite": "invited an admin",
+            "invite_revoke": "cancelled an admin invite",
+            "invite_accept": "joined as an admin",
+            "reset_link": "made a reset link for an admin",
+            "reset_accept": "reset their sign-in",
+            "role_change": "changed an admin's role",
+            "deactivate": "deactivated an admin",
+            "reactivate": "reactivated an admin"
+          },
+          "storage": {
+            "purge": "cleared out old files"
+          }
+        }
+      }
     },
     "users": {
       "title": "Admin users",

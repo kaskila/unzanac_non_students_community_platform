@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LUSAKA_OFFSET_MINUTES, localDateKey, parseLocalDateTime, TIME_ZONE, toLocalInput } from "@/lib/dates";
+import { dayPart, endPhrase, LUSAKA_OFFSET_MINUTES, localDateKey, parseLocalDateTime, TIME_ZONE, toLocalInput } from "@/lib/dates";
 
 describe("Lusaka dates", () => {
   it("matches the time zone database: UTC+2 all year, no daylight saving", () => {
@@ -27,5 +27,22 @@ describe("Lusaka dates", () => {
     expect(toLocalInput(date)).toBe("2026-10-18T01:30");
     expect(localDateKey(date)).toBe("2026-10-18");
     expect(toLocalInput(null)).toBe("");
+  });
+
+  it("greets by the time in Lusaka", () => {
+    expect(dayPart(new Date("2026-12-29T09:59:00Z"))).toBe("morning"); // 11:59
+    expect(dayPart(new Date("2026-12-29T10:00:00Z"))).toBe("afternoon");
+    expect(dayPart(new Date("2026-12-29T15:00:00Z"))).toBe("evening");
+    expect(dayPart(new Date("2026-12-29T22:30:00Z"))).toBe("morning"); // 00:30 the next day
+  });
+
+  it("says midnight as the end of the day before", () => {
+    const now = new Date("2026-12-29T15:00:00Z");
+    const at = (local: string) => endPhrase(parseLocalDateTime(local)!, now);
+    expect(at("2026-12-30T00:00").when).toBe("tonight");
+    expect(at("2026-12-29T20:00").when).toBe("today");
+    expect(at("2026-12-31T00:00").when).toBe("endOf");
+    expect(localDateKey(at("2026-12-31T00:00").day)).toBe("2026-12-30");
+    expect(at("2026-12-30T09:00").when).toBe("on");
   });
 });

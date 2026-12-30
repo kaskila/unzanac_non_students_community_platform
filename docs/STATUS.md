@@ -75,6 +75,12 @@
 - Migration `20261229140000_about_page`.
 - Still needed: the congregation's history, "How we run" text, names and roles of ministers and youth leaders, portraits (with their consent; a parent's for anyone under 18).
 
+### Admin layout
+- A side menu on computers (grouped, with icons; who is signed in and Sign out stay at the bottom) and a Menu button on phones, replacing the row of tabs that scrolled sideways (`admin-menu.tsx`). Pages sit on the light grey background; forms and lists are white cards (`ui.form`, `ui.card`).
+- **Colours follow the public site:** brand Azure behind the admin name and the dashboard welcome (large white text only), `azure-700` buttons, `azure-100` icon tiles, white cards on light grey. Page titles are `azure-700`, because `azure-500` fails contrast on grey.
+- **Font:** Plus Jakarta Sans for admin headings and large numbers (27 KB, `next/font`, admin layout only). Public pages still download no fonts.
+- **Dashboard** (`src/server/services/dashboard.ts`): next service, four counts, "Needs your attention" (ending soon, quiet, no dates or service, drafts, no Rector, committees without photos), what is on the website, what is coming up, and recent changes (audit log, owners only). New audit actions need a sentence under `Admin.dashboard.activity.actions`.
+
 ## Decisions made
 
 - **Byte budget:** critical path ≤ 50 KB, first visit ≤ 200 KB, repeat visit ≤ 20 KB ([ADR 0002](decisions/0002-home-page-budget.md)).

@@ -25,7 +25,7 @@ test.beforeAll(async ({ browser }) => {
   await acceptInvite(admin, inviteAdmin(EDITOR.email, EDITOR.name, "editor"), EDITOR.name, EDITOR.password);
   await signIn(admin, EDITOR.email, EDITOR.password);
   await enrolTwoFactor(admin, EDITOR.password);
-  await expect(admin.getByRole("heading", { name: `Welcome, ${EDITOR.name}` })).toBeVisible();
+  await expect(admin.getByRole("heading", { name: `, ${EDITOR.name}` })).toBeVisible();
 });
 
 test.afterAll(async () => {

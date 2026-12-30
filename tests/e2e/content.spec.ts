@@ -21,7 +21,7 @@ test.beforeAll(async ({ browser }) => {
   await acceptInvite(admin, inviteAdmin(ADMIN.email, ADMIN.name, "register_officer"), ADMIN.name, ADMIN.password);
   await signIn(admin, ADMIN.email, ADMIN.password);
   await enrolTwoFactor(admin, ADMIN.password);
-  await expect(admin.getByRole("heading", { name: `Welcome, ${ADMIN.name}` })).toBeVisible();
+  await expect(admin.getByRole("heading", { name: `, ${ADMIN.name}` })).toBeVisible();
 });
 
 test.afterAll(async () => {
@@ -42,12 +42,19 @@ test("journey 1: an admin publishes an announcement and it appears on the home p
   await expect(page.getByRole("heading", { name: "This week" })).toHaveCount(0);
 
   const adminMenu = admin.getByRole("navigation", { name: "Admin menu" });
+  const menuButton = admin.getByRole("button", { name: "Menu", exact: true });
+  await menuButton.click();
+  await expect(menuButton).toHaveAttribute("aria-expanded", "true");
   await adminMenu.getByRole("link", { name: "Announcements" }).click();
   await expect(admin.getByRole("heading", { level: 1, name: "Announcements" })).toBeVisible();
-  // One row of tabs: the current one is marked, and the tab row (not the page) scrolls on a phone.
+  // On a phone the menu closes after a choice; opened again, it marks the current page.
+  await expect(adminMenu).toBeHidden();
+  await menuButton.click();
   await expect(adminMenu.getByRole("link", { name: "Announcements" })).toHaveAttribute("aria-current", "page");
   await expect(adminMenu.getByRole("list", { name: "Website" })).toBeAttached();
   expect(await admin.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await expectNoAxeViolations(admin);
+  await menuButton.click();
   await admin.getByRole("link", { name: "New announcement" }).click();
   await expect(admin.getByRole("heading", { level: 1, name: "New announcement" })).toBeVisible();
 

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { ActionForm, SubmitButton } from "@/components/admin/action-form";
 import { SelectField, TextArea, TextField } from "@/components/admin/fields";
+import { ui } from "@/components/admin/ui";
 import { toLocalInput } from "@/lib/dates";
 import type { Material } from "@/generated/prisma/client";
 import { MATERIAL_CATEGORIES, MATERIAL_VISIBILITIES } from "@/server/services/materials";
@@ -13,7 +14,7 @@ export async function MaterialForm({ material, committees }: { material: Materia
   const hasFile = !!material?.currentFileId;
 
   return (
-    <ActionForm action={saveMaterialAction.bind(null, material?.id ?? null)}>
+    <ActionForm action={saveMaterialAction.bind(null, material?.id ?? null)} className={ui.form}>
       <TextField name="title" label={t("fields.title")} required maxLength={150} defaultValue={material?.title} />
       <TextArea name="description" label={t("fields.description")} rows={3} maxLength={2000} defaultValue={material?.description} />
       <div className="grid gap-4 sm:grid-cols-2">
