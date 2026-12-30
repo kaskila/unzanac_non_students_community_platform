@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { authInput, AuthSubmit, FieldIcon } from "@/components/admin/auth-fields";
+import { PasswordField } from "@/components/admin/password-field";
 import { ui } from "@/components/admin/ui";
 import { acceptInviteAction, type AcceptState } from "./actions";
 
@@ -21,31 +23,17 @@ export function AcceptForm({ token, defaultName, isReset }: { token: string; def
         <label htmlFor="name" className={ui.label}>
           {t("name")}
         </label>
-        <input id="name" name="name" defaultValue={defaultName} autoComplete="name" required className={ui.input} />
+        <div className="relative">
+          <input id="name" name="name" defaultValue={defaultName} autoComplete="name" required className={authInput} />
+          <FieldIcon>
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c0-4.5 3-7 8-7s8 2.5 8 7" />
+          </FieldIcon>
+        </div>
       </div>
-      <div>
-        <label htmlFor="password" className={ui.label}>
-          {t("password")}
-        </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          minLength={12}
-          required
-          className={ui.input}
-        />
-      </div>
-      <div>
-        <label htmlFor="confirm" className={ui.label}>
-          {t("confirm")}
-        </label>
-        <input id="confirm" name="confirm" type="password" autoComplete="new-password" required className={ui.input} />
-      </div>
-      <button type="submit" disabled={pending} className={`${ui.primary} w-full`}>
-        {isReset ? t("submitReset") : t("submitInvite")}
-      </button>
+      <PasswordField name="password" label={t("password")} autoComplete="new-password" minLength={12} />
+      <PasswordField name="confirm" label={t("confirm")} autoComplete="new-password" />
+      <AuthSubmit pending={pending}>{isReset ? t("submitReset") : t("submitInvite")}</AuthSubmit>
     </form>
   );
 }

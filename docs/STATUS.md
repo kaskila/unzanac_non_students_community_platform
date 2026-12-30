@@ -80,6 +80,7 @@
 - **Colours follow the public site:** brand Azure behind the admin name and the dashboard welcome (large white text only), `azure-700` buttons, `azure-100` icon tiles, white cards on light grey. Page titles are `azure-700`, because `azure-500` fails contrast on grey.
 - **Font:** Plus Jakarta Sans for admin headings and large numbers (27 KB, `next/font`, admin layout only). Public pages still download no fonts.
 - **Dashboard** (`src/server/services/dashboard.ts`): next service, four counts, "Needs your attention" (ending soon, quiet, no dates or service, drafts, no Rector, committees without photos), what is on the website, what is coming up, and recent changes (audit log, owners only). New audit actions need a sentence under `Admin.dashboard.activity.actions`.
+- **Sign-in screens** (`auth-card.tsx`: sign in, code, two-step setup, invite): the congregation photo beside the form on computers and above it on phones, "Show password" (`password-field.tsx`), and a "Forgot your password?" note that points to an owner. The photo is not cropped at the sides, because people stand up to both edges; `npm run hero` makes its sizes. Behind the form, pale blue waves (`Waves`, SVG) echo the water in the church emblem. The greeting follows Lusaka time.
 
 ## Decisions made
 

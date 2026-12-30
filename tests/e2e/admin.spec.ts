@@ -9,9 +9,20 @@ const EDITOR = { email: "editor@example.org", name: "Test Editor", password: "ed
 test.describe.configure({ mode: "serial" });
 
 test("visitors without a session are sent to the admin sign-in", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); // no fade-in, so contrast is measured on the finished page
   await page.goto("/admin/users");
   await expect(page).toHaveURL(/\/admin\/login$/);
-  await expect(page.getByRole("heading", { name: "Admin sign in" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Good (morning|afternoon|evening)$/ })).toBeVisible();
+
+  // "Show password" reveals what was typed; "Forgot your password?" says who can help.
+  const password = page.getByLabel("Password", { exact: true });
+  await password.fill("typed-on-a-phone");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(password).toHaveValue("typed-on-a-phone");
+  await page.getByText("Forgot your password?").click();
+  await expect(page.getByText("Ask an owner for a reset link.")).toBeVisible();
+
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(results.violations).toEqual([]);
 });

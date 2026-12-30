@@ -97,7 +97,9 @@
       "groupPeople": "People"
     },
     "login": {
-      "title": "Admin sign in",
+      "title": "Welcome back",
+      "greeting": "Good {part, select, morning {morning} afternoon {afternoon} other {evening}}",
+      "intro": "Sign in to look after the UNZANAC website.",
       "email": "Email",
       "password": "Password",
       "submit": "Sign in",
@@ -107,7 +109,9 @@
       "blocked": "This account is deactivated. Contact an owner.",
       "tooMany": "Too many attempts. Wait a minute and try again.",
       "generic": "Something went wrong. Please try again.",
-      "accountReady": "Your account is ready. Sign in to continue."
+      "accountReady": "Your account is ready. Sign in to continue.",
+      "forgot": "Forgot your password?",
+      "forgotHelp": "Ask an owner for a reset link. They can make one for you under Admin users."
     },
     "verify": {
       "title": "Enter your code",
@@ -119,7 +123,10 @@
       "useApp": "Use the authenticator app instead",
       "invalid": "That code didn't work. Check that your phone's clock is correct and try again.",
       "expired": "Sign-in took too long. Please sign in again.",
-      "locked": "Too many wrong codes. Wait 15 minutes, then sign in again."
+      "locked": "Too many wrong codes. Wait 15 minutes, then sign in again.",
+      "step": "Step 2 of 2",
+      "signInAgain": "Sign in again",
+      "backupBody": "Enter one of the backup codes you wrote down. Each code works once."
     },
     "setup": {
       "title": "Set up two-step sign-in",
@@ -841,6 +848,12 @@
         "intro": "Deletes this person and their photo. To hide them for a while, untick “Show on the About page” instead.",
         "submit": "Delete {name}"
       }
+    },
+    "auth": {
+      "motto": "Serving our congregation, together",
+      "photoAlt": "Members of the UNZA congregation standing together on the church steps",
+      "backToSite": "Back to the website",
+      "showPassword": "Show password"
     }
   },
   "Content": {

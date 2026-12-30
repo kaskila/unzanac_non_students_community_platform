@@ -27,6 +27,18 @@
     system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
 }
 
+/* The sign-in form's entrance; used with motion-safe: so it stays still when animations are turned off. */
+@theme {
+  --animate-rise: rise 0.45s ease-out;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}
+
 /* Admin headings (src/app/admin/layout.tsx loads the font). Public pages never use or download it. */
 @theme inline {
   --font-heading: var(--font-jakarta), system-ui, sans-serif;

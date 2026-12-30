@@ -70,6 +70,12 @@ export function defaultHeroSlides(): CarouselSlide[] {
   }));
 }
 
+// ── The photo beside the admin sign-in form ──
+// The first built-in photo, whole instead of cropped to a banner. `npm run hero` writes public/hero/sign-in-<w>.
+export const SIGN_IN_PHOTO = { name: "sign-in", source: "1-congregation-steps", width: 1684, height: 1140 } as const;
+export const signInSrcSet = (format: HeroFormat) =>
+  HERO_WIDTHS.map((w) => `/hero/${SIGN_IN_PHOTO.name}-${w}.${format} ${w}w`).join(", ");
+
 // ── The Rector's portrait (welcome section) ──
 // Original: assets/people/rector.png (1124×1399, transparent). `npm run hero` writes public/hero/rector-<w>.webp.
 export const RECTOR_WIDTHS = [320, 480, 640] as const;

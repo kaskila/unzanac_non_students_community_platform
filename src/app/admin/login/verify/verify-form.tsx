@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { AuthSubmit } from "@/components/admin/auth-fields";
 import { ui } from "@/components/admin/ui";
 import { authClient } from "@/lib/auth-client";
 
@@ -37,10 +38,10 @@ export function VerifyForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
-      <p>{t("body")}</p>
+      <p id="code-help" className="text-center">{mode === "app" ? t("body") : t("backupBody")}</p>
       {error && (
         <p role="alert" className={ui.error}>
-          {error.message} {error.restart && <Link href="/admin/login">{t("title")}</Link>}
+          {error.message} {error.restart && <Link href="/admin/login">{t("signInAgain")}</Link>}
         </p>
       )}
       <div>
@@ -53,17 +54,18 @@ export function VerifyForm() {
           key={mode}
           inputMode={mode === "app" ? "numeric" : "text"}
           autoComplete="one-time-code"
+          aria-describedby="code-help"
+          maxLength={mode === "app" ? 7 : undefined} // six digits, and the space some apps copy with them
+          autoFocus // the only thing to do on this screen
           required
-          className={ui.input}
+          className={`${ui.input} mt-2 min-h-14 text-center focus-visible:shadow-[0_0_0_7px_var(--color-azure-100)] font-mono text-2xl font-semibold ${mode === "app" ? "tracking-[0.35em]" : ""}`}
         />
       </div>
-      <button type="submit" disabled={pending} className={`${ui.primary} w-full`}>
-        {t("submit")}
-      </button>
+      <AuthSubmit pending={pending}>{t("submit")}</AuthSubmit>
       <button
         type="button"
         onClick={() => setMode(mode === "app" ? "backup" : "app")}
-        className="min-h-11 text-azure-700 underline"
+        className="mx-auto block min-h-11 font-semibold text-azure-700 underline underline-offset-2"
       >
         {mode === "app" ? t("useBackup") : t("useApp")}
       </button>
