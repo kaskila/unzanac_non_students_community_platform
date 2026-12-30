@@ -87,6 +87,14 @@
 - **Agreed next:** (2) resources that link to an official site, with a "Bible, catechism & hymns" category; (3) concert pages with a poster, a short highlight and their videos, plus an admin screen. Short clips go on YouTube as Shorts, not on our storage.
 - Still needed: which concerts to start with (videos, posters), the hymn books and Bible languages members use, and permission from the district to share the hymn book.
 
+### Activities page design (30 Dec 2026)
+- `/events` (menu: Activities): "Next up" on a light band ("Happening now" or "Live now" once it has started), the regular schedule, then "Coming up" by month, a year ahead. A list, not a calendar grid: easier on a small phone.
+- A repeating activity is listed once under "Coming up", with its next date, so it does not bury one-off events; cancelled, moved and annotated dates always show (`src/lib/activities.ts`).
+- Each activity's page: date, venue and audience on the band with Directions, Add to calendar and Share; then details, committee, next dates and the videos linked to it (Admin → Media). A one-off that is over keeps its page and says so.
+- Directions use the activity's map link, or lead to the church when there is none, so activities elsewhere need one.
+- **Agreed next:** (2) a poster and a type for each activity, with filter buttons; (3) past activities with their videos, which can also serve as the concert pages planned for Media.
+- Still needed: the regular programme (day, time, venue) and the dates of special events.
+
 ### Admin layout
 - A side menu on computers (grouped, with icons; who is signed in and Sign out stay at the bottom) and a Menu button on phones, replacing the row of tabs that scrolled sideways (`admin-menu.tsx`). Pages sit on the light grey background; forms and lists are white cards (`ui.form`, `ui.card`).
 - **Colours follow the public site:** brand Azure behind the admin name and the dashboard welcome (large white text only), `azure-700` buttons, `azure-100` icon tiles, white cards on light grey. Page titles are `azure-700`, because `azure-500` fails contrast on grey.

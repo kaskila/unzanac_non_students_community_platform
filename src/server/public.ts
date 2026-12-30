@@ -5,6 +5,7 @@
 
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { arrangeActivities } from "@/lib/activities";
 import { toWallClock } from "@/lib/dates";
 import { expandOccurrences, parseRRule, type Occurrence } from "@/lib/recurrence";
 import type { SlidePlace } from "@/generated/prisma/enums";
@@ -13,6 +14,7 @@ import { prisma } from "@/server/db";
 import { latestPrivacyNotice, readSiteContent } from "@/server/services/site-content";
 
 const DAY_MS = 86_400_000;
+const YEAR_MS = 365 * DAY_MS;
 
 export async function getSiteContent() {
   "use cache";
@@ -149,6 +151,21 @@ export async function getUpcomingEvents(days = 60, limit = 100) {
   return upcoming(await publishedEvents(), now, new Date(now.getTime() + days * DAY_MS), 20).slice(0, limit);
 }
 
+/**
+ * The Activities page: the next activity (`running` once it has started) and the dates after it, a
+ * year ahead so that a concert planned early shows too. Arranged before limiting, so weekly dates
+ * never push out a later activity.
+ */
+export async function getActivities(limit = 100) {
+  "use cache";
+  cacheLife("public");
+  cacheTag(TAGS.events);
+  const now = new Date();
+  const dates = upcoming(await publishedEvents(), now, new Date(now.getTime() + YEAR_MS), 60);
+  const { next, comingUp } = arrangeActivities(dates);
+  return { next, running: !!next && next.occurrence.start <= now, comingUp: comingUp.slice(0, limit) };
+}
+
 /** The next divine service that isn't cancelled (it may be in progress). */
 export async function getNextService() {
   "use cache";
@@ -192,11 +209,28 @@ export async function getPublicEvent(slug: string) {
   if (!event) return null;
   const now = new Date();
   const { exceptions, ...rest } = event;
+  const dates = expandOccurrences(rest, exceptions, now, new Date(now.getTime() + YEAR_MS), 8);
+  // A one-off that is over still has its page, with the date it took place.
+  const past = !rest.rrule && dates.length === 0 ? expandOccurrences(rest, exceptions, new Date(0), now) : [];
   return {
     event: rest,
     exceptions,
-    upcoming: expandOccurrences(rest, exceptions, now, new Date(now.getTime() + 120 * DAY_MS), 8),
+    upcoming: dates,
+    last: past.find((o) => !o.cancelled) ?? null,
+    running: dates.some((o) => !o.cancelled && o.start <= now),
   };
+}
+
+/** Published videos an editor linked to this event (Admin → Media), newest first. */
+export async function getEventVideos(slug: string) {
+  "use cache";
+  cacheLife("public");
+  cacheTag(TAGS.videos, TAGS.events);
+  return prisma.video.findMany({
+    where: { status: "PUBLISHED", event: { slug, status: "PUBLISHED" } },
+    orderBy: [{ recordedAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
+    select: videoSelect,
+  });
 }
 
 /** Published events with a livestream link that are running right now (for the "Live now" banner). */

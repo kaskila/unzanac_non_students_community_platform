@@ -176,7 +176,12 @@ test("journey 2: a weekly service feeds the next service card, the schedule and 
   await expect(page.getByRole("region", { name: "Regular schedule" })).toContainText(`Every ${weekday}`);
 
   await page.goto("/events");
-  await expect(page.getByText("Joint service at Lusaka Central")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Divine service" })).toContainText("Next up");
+  await expect(page.getByRole("region", { name: "Regular schedule" })).toContainText(`Every ${weekday}`);
+  // The first date is "Next up"; of the later weekly dates, only the cancelled one is listed.
+  const comingUp = page.getByRole("region", { name: "Coming up" });
+  await expect(comingUp.getByRole("listitem")).toHaveCount(1);
+  await expect(comingUp).toContainText("Joint service at Lusaka Central");
   await expect(page.getByText("Cancelled").first()).toBeVisible();
   await expectNoAxeViolations(page);
 
